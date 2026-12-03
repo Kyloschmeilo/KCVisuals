@@ -9,7 +9,7 @@
     "AtmosphericFogModifierMixin", "ClientWorldParticlesMixin", "FogRendererMixin", "GameRendererHurtCamMixin",
     "GameRendererProjectionMixin", "HeldItemRendererMixin", "InGameHudCrosshairMixin", "InGameHudPumpkinMixin",
     "InGameOverlayRendererMixin", "LightmapMixin", "LivingEntitySwingMixin", "ParticleManagerMixin",
-    "SkyRenderingMixin", "TotemAnimationMixin", "WorldTimeMixin", "ClientPlayNetworkHandlerMixin", "InGameHudSmoothHotbarMixin", "InGameHudAttackIndicatorMixin", "WorldRendererBlockOutlineMixin"
+    "SkyRenderingMixin", "TotemAnimationMixin", "WorldTimeMixin", "ClientPlayNetworkHandlerMixin", "InGameHudSmoothHotbarMixin", "InGameHudAttackIndicatorMixin", "WorldRendererBlockOutlineMixin", "CrystalModelPartMixin", "EndCrystalEntityModelMixin", "EndCrystalEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
