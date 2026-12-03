@@ -12,13 +12,13 @@ import net.minecraft.util.math.Vec3d;
 
 /** Translucent gradient cone above the player's own head; only visible in third person. */
 public class ChinaHat extends Module implements WorldRender.Renderer {
-    public final ColorSetting color1 = add(new ColorSetting("color1", "Farbe 1", (Theme.ACCENT & 0xFFFFFF) | 0x8C000000));
-    public final ColorSetting color2 = add(new ColorSetting("color2", "Farbe 2", (JumpCircles.PINK & 0xFFFFFF) | 0x8C000000));
+    public final ColorSetting color1 = add(new ColorSetting("color1", "Color 1", (Theme.ACCENT & 0xFFFFFF) | 0x8C000000));
+    public final ColorSetting color2 = add(new ColorSetting("color2", "Color 2", (JumpCircles.PINK & 0xFFFFFF) | 0x8C000000));
     public final NumberSetting radius = add(new NumberSetting("radius", "Radius", 0.65, 0.3, 1.2, 0.05));
-    public final NumberSetting height = add(new NumberSetting("height", "Höhe", 0.3, 0.1, 0.8, 0.05));
+    public final NumberSetting height = add(new NumberSetting("height", "Height", 0.3, 0.1, 0.8, 0.05));
 
     public ChinaHat() {
-        super("china_hat", "China-Hut", "Durchscheinender Kegel über deinem Kopf (nur in der dritten Person).");
+        super("china_hat", "China Hat", "Translucent cone above your head (third person only).");
     }
 
     @Override

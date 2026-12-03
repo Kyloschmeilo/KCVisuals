@@ -21,13 +21,13 @@ public class HitColor extends Module implements WorldRender.Ticker {
     private static final int HURT_ROWS = 8;
     private static final int SIZE = 16;
 
-    public final ColorSetting color = add(new ColorSetting("color", "Farbe", (Theme.ACCENT & 0xFFFFFF) | 0x66000000));
+    public final ColorSetting color = add(new ColorSetting("color", "Color", (Theme.ACCENT & 0xFFFFFF) | 0x66000000));
 
     /** Texel currently in the hurt rows of the overlay texture. */
     private int applied = VANILLA_TEXEL;
 
     public HitColor() {
-        super("hit_color", "Trefferfarbe", "Färbt getroffene Wesen in deiner Farbe statt rot.");
+        super("hit_color", "Hit Color", "Tints hit entities in your color instead of red.");
     }
 
     @Override

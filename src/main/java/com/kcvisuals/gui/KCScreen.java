@@ -18,7 +18,7 @@ import net.minecraft.util.Util;
 
 public class KCScreen extends Screen {
     public enum Tab {
-        PACKS("Packs"), VISUALS("Visuals"), HUD("HUD"), PROFILES("Profile");
+        PACKS("Packs"), VISUALS("Visuals"), HUD("HUD"), PROFILES("Profiles");
 
         public final String label;
 

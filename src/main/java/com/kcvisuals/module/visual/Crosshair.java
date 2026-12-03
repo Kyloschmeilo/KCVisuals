@@ -20,19 +20,19 @@ import net.minecraft.client.gui.DrawContext;
 public class Crosshair extends Module {
     private static Crosshair instance;
 
-    public final ModeSetting mode = add(new ModeSetting("mode", "Form", CrosshairGeometry.CROSS,
+    public final ModeSetting mode = add(new ModeSetting("mode", "Shape", CrosshairGeometry.CROSS,
             CrosshairGeometry.CROSS, CrosshairGeometry.DOT, CrosshairGeometry.CIRCLE, CrosshairGeometry.PLUS_DOT));
-    public final NumberSetting size = add(new NumberSetting("size", "Größe", 6, 1, 20, 1));
-    public final NumberSetting gap = add(new NumberSetting("gap", "Abstand", 3, 0, 15, 1));
-    public final NumberSetting thickness = add(new NumberSetting("thickness", "Dicke", 2, 1, 6, 1));
-    public final ColorSetting color = add(new ColorSetting("color", "Farbe", Theme.ACCENT));
-    public final BoolSetting outline = add(new BoolSetting("outline", "Umrandung", true));
+    public final NumberSetting size = add(new NumberSetting("size", "Size", 6, 1, 20, 1));
+    public final NumberSetting gap = add(new NumberSetting("gap", "Gap", 3, 0, 15, 1));
+    public final NumberSetting thickness = add(new NumberSetting("thickness", "Thickness", 2, 1, 6, 1));
+    public final ColorSetting color = add(new ColorSetting("color", "Color", Theme.ACCENT));
+    public final BoolSetting outline = add(new BoolSetting("outline", "Outline", true));
 
     private String cachedKey = "";
     private List<Rect> cached = List.of();
 
     public Crosshair() {
-        super("crosshair", "Fadenkreuz", "Eigenes Fadenkreuz: Kreuz, Punkt, Kreis oder Plus-Punkt.");
+        super("crosshair", "Crosshair", "Custom crosshair: cross, dot, circle or plus dot.");
         instance = this;
     }
 

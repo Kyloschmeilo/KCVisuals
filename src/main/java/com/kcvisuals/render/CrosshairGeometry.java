@@ -9,10 +9,10 @@ import java.util.List;
  * for odd and even thickness. Rects are half-open: {@code [x0, x1) × [y0, y1)}.
  */
 public final class CrosshairGeometry {
-    public static final String CROSS = "Kreuz";
-    public static final String DOT = "Punkt";
-    public static final String CIRCLE = "Kreis";
-    public static final String PLUS_DOT = "Plus-Punkt";
+    public static final String CROSS = "Cross";
+    public static final String DOT = "Dot";
+    public static final String CIRCLE = "Circle";
+    public static final String PLUS_DOT = "Plus dot";
 
     public record Rect(int x0, int y0, int x1, int y1) {
         public Rect grow(int by) {

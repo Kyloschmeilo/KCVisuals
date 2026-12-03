@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Packs tab: search + actions on top, categories on the left, pack tiles for the selected category on the right.
- * Clicking a tile only changes the in-memory selection; "Anwenden" saves it to the active profile and applies it.
+ * Clicking a tile only changes the in-memory selection; "Apply" saves it to the active profile and applies it.
  */
 public class PacksTab implements TabPanel {
     private static final int BAR_H = 20;
@@ -33,11 +33,11 @@ public class PacksTab implements TabPanel {
         this.grid = new PackGrid(session);
         this.categories = new CategoryList(session, grid::setCategory);
         grid.setCategory(categories.selected());
-        this.search = new TextField(0, 0, 0, BAR_H, "Packs durchsuchen…").searchIcon(true).onChange(grid::setQuery);
-        this.apply = new Button(0, 0, 0, BAR_H, "Anwenden", Button.Style.PRIMARY, session::apply);
-        this.reset = new Button(0, 0, 0, BAR_H, "Zurücksetzen", Button.Style.SECONDARY, session::resetSelection)
-                .tooltip("Alle Kategorien auf Vanilla (erst mit „Anwenden“ aktiv)");
-        this.rescan = new Button(0, 0, 0, BAR_H, "Packs neu einlesen", Button.Style.SECONDARY, session::rescan);
+        this.search = new TextField(0, 0, 0, BAR_H, "Search packs…").searchIcon(true).onChange(grid::setQuery);
+        this.apply = new Button(0, 0, 0, BAR_H, "Apply", Button.Style.PRIMARY, session::apply);
+        this.reset = new Button(0, 0, 0, BAR_H, "Reset", Button.Style.SECONDARY, session::resetSelection)
+                .tooltip("All categories back to Vanilla (active after Apply)");
+        this.rescan = new Button(0, 0, 0, BAR_H, "Rescan packs", Button.Style.SECONDARY, session::rescan);
     }
 
     public CategoryList categories() {
@@ -54,9 +54,9 @@ public class PacksTab implements TabPanel {
         this.y = y;
         this.w = w;
         this.h = h;
-        int aw = Button.widthFor("Anwenden") + 8;
-        int rw = Button.widthFor("Zurücksetzen");
-        int sw = Button.widthFor("Packs neu einlesen");
+        int aw = Button.widthFor("Apply") + 8;
+        int rw = Button.widthFor("Reset");
+        int sw = Button.widthFor("Rescan packs");
         int right = x + w;
         apply.setBounds(right - aw, y, aw, BAR_H);
         reset.setBounds(apply.x - 4 - rw, y, rw, BAR_H);
@@ -64,7 +64,7 @@ public class PacksTab implements TabPanel {
         int searchW = Math.max(60, rescan.x - 8 - x);
         search.setBounds(x, y, Math.min(searchW, 180), BAR_H);
         if (searchW < 100) {
-            rescan.label("Neu einlesen");
+            rescan.label("Rescan");
         }
 
         int bodyY = y + BAR_H + 8;
@@ -86,7 +86,7 @@ public class PacksTab implements TabPanel {
     public void render(DrawContext ctx, int mx, int my, float delta) {
         session.ensureLoaded();
         apply.enabled = session.index() != null && !session.isApplying();
-        apply.label(session.isApplying() ? "Wird angewendet…" : "Anwenden");
+        apply.label(session.isApplying() ? "Applying…" : "Apply");
         rescan.enabled = !session.isLoading();
         reset.enabled = session.index() != null && !session.selection().isEmpty();
 
@@ -112,8 +112,8 @@ public class PacksTab implements TabPanel {
         if (idx.packs().isEmpty()) {
             int cx = gridCardX + gridCardW / 2;
             int cy = gridCardY + gridCardH / 2 - 10;
-            Draw.textCentered(ctx, "Keine Packs gefunden", cx, cy, Theme.TEXT);
-            Draw.textCentered(ctx, Draw.ellipsize("Lege .zip-Packs in kcvisuals/packs ab", gridCardW - 12), cx, cy + 12,
+            Draw.textCentered(ctx, "No packs found", cx, cy, Theme.TEXT);
+            Draw.textCentered(ctx, Draw.ellipsize("Put .zip packs into kcvisuals/packs", gridCardW - 12), cx, cy + 12,
                     Theme.TEXT_DIM);
         }
         grid.render(ctx, mx, my, delta);
@@ -160,7 +160,7 @@ public class PacksTab implements TabPanel {
             Draw.roundRect(ctx, cx - 14 + i * 12 - size / 2, cy - 12 - size / 2, size, size, size / 2,
                     Theme.withAlpha(Theme.ACCENT, 0.4f + 0.6f * Math.max(0, phase)));
         }
-        Draw.textCentered(ctx, "Packs werden eingelesen…", cx, cy, Theme.TEXT_DIM);
+        Draw.textCentered(ctx, "Scanning packs…", cx, cy, Theme.TEXT_DIM);
         // skeleton rows in the category column
         for (int i = 0; i < 8; i++) {
             float pulse = 0.35f + 0.25f * (float) Math.sin(t / 220.0 - i * 0.5);

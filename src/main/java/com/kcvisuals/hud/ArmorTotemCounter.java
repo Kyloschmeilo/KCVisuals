@@ -21,7 +21,7 @@ public final class ArmorTotemCounter extends HudElement {
     private record Row(ItemStack stack, String text, int color) {}
 
     public ArmorTotemCounter() {
-        super("armor", "Rüstung & Totems", "Totem-Anzahl und Haltbarkeit der Rüstung");
+        super("armor", "Armor & Totems", "Totem count and armor durability");
     }
 
     private final List<Row> rows = new ArrayList<>();

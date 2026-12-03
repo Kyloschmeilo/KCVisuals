@@ -114,7 +114,7 @@ public final class PackSession {
         revision++;
     }
 
-    /** All categories back to Vanilla (in memory; needs "Anwenden" to take effect). */
+    /** All categories back to Vanilla (in memory; needs "Apply" to take effect). */
     public void resetSelection() {
         selection = Selection.empty();
         revision++;
@@ -154,12 +154,12 @@ public final class PackSession {
             }
             if (err != null) {
                 KCVisuals.LOGGER.error("Scanning packs failed", err);
-                loadError = "Packs konnten nicht eingelesen werden";
+                loadError = "Could not scan packs";
                 if (activeProfile == null) {
                     activeProfile = res != null ? (String) res[1] : ProfileStore.DEFAULT;
                 }
                 selectionUnknown = selectionUnknown || first;
-                Toasts.show(Toasts.APPLY, "Packs konnten nicht eingelesen werden", "Details im Log");
+                Toasts.show(Toasts.APPLY, "Could not scan packs", "See the log for details");
                 if (index == null) {
                     index = new PackIndex(java.util.Map.of());
                 }
@@ -177,8 +177,8 @@ public final class PackSession {
                 if (!r.droppedCategories().isEmpty()) {
                     // Keep the stored picks on disk; the session is dirty until the user applies without them.
                     savedHasDropped = true;
-                    Toasts.multiline(Toasts.DROPPED, "Fehlende Packs",
-                            "Pack fehlt für: " + joinCategories(r.droppedCategories()) + ". Erst „Anwenden“ entfernt sie aus dem Profil.");
+                    Toasts.multiline(Toasts.DROPPED, "Missing packs",
+                            "No pack for: " + joinCategories(r.droppedCategories()) + ". They are only removed from the profile after Apply.");
                 }
             } else {
                 // Keep the in-memory picks whose packs still exist.
@@ -189,7 +189,7 @@ public final class PackSession {
                     }
                 }
                 selection = kept;
-                Toasts.show(Toasts.INFO, "Packs neu eingelesen", index.packs().size() + " Packs gefunden");
+                Toasts.show(Toasts.INFO, "Packs rescanned", index.packs().size() + " packs found");
             }
             revision++;
         }, mc);
@@ -201,7 +201,7 @@ public final class PackSession {
             return;
         }
         if (selectionUnknown) {
-            Toasts.show(Toasts.APPLY, "Anwenden nicht möglich", "Packs zuerst neu einlesen");
+            Toasts.show(Toasts.APPLY, "Cannot apply", "Rescan packs first");
             return;
         }
         Selection sel = selection;
@@ -209,7 +209,7 @@ public final class PackSession {
         int seq = ++applySeq;
         revision++;
         applying = true;
-        Toasts.show(Toasts.APPLY, "Pack wird angewendet…", "Profil: " + profile);
+        Toasts.show(Toasts.APPLY, "Applying pack…", "Profile: " + profile);
         CompletableFuture.runAsync(() -> store.save(profile, sel), IO)
                 .thenCompose(v -> PackApplier.apply(sel))
                 .whenCompleteAsync((report, err) -> finishApply(seq, sel, report, err), MinecraftClient.getInstance());
@@ -224,13 +224,13 @@ public final class PackSession {
             return;
         }
         if (selectionUnknown) {
-            Toasts.show(Toasts.APPLY, "Aktivieren nicht möglich", "Packs zuerst neu einlesen");
+            Toasts.show(Toasts.APPLY, "Cannot activate", "Rescan packs first");
             return;
         }
         PackIndex idx = index;
         int seq = ++applySeq;
         applying = true;
-        Toasts.show(Toasts.APPLY, "Pack wird angewendet…", "Profil: " + name);
+        Toasts.show(Toasts.APPLY, "Applying pack…", "Profile: " + name);
         CompletableFuture.supplyAsync(() -> {
             store.setActive(name);
             return store.load(name, idx);
@@ -240,8 +240,8 @@ public final class PackSession {
             savedHasDropped = false;
             revision++;
             if (!r.droppedCategories().isEmpty()) {
-                Toasts.multiline(Toasts.DROPPED, "Kategorien entfernt",
-                        "Pack fehlt für: " + joinCategories(r.droppedCategories()));
+                Toasts.multiline(Toasts.DROPPED, "Categories removed",
+                        "No pack for: " + joinCategories(r.droppedCategories()));
             }
             Selection sel = r.selection();
             return PackApplier.apply(sel).thenApply(rep -> new Object[] {sel, rep});
@@ -273,21 +273,21 @@ public final class PackSession {
         if (err != null) {
             Throwable cause = err.getCause() != null ? err.getCause() : err;
             KCVisuals.LOGGER.error("Apply from menu failed", err);
-            Toasts.show(Toasts.APPLY, "Anwenden fehlgeschlagen", String.valueOf(cause.getMessage()));
+            Toasts.show(Toasts.APPLY, "Applying failed", String.valueOf(cause.getMessage()));
             return;
         }
         if (seq == applySeq) {
             saved = sel;
             savedHasDropped = false;
         }
-        Toasts.show(Toasts.APPLY, "Fertig (" + report.filesWritten() + (report.filesWritten() == 1 ? " Datei)" : " Dateien)"), "Profil: " + activeProfile);
+        Toasts.show(Toasts.APPLY, "Done (" + report.filesWritten() + (report.filesWritten() == 1 ? " file)" : " files)"), "Profile: " + activeProfile);
         if (!report.missingPacks().isEmpty()) {
             List<String> names = report.missingPacks().stream().map(PackNames::clean).toList();
-            Toasts.multiline(Toasts.MISSING, "Fehlende Packs", String.join(", ", names));
+            Toasts.multiline(Toasts.MISSING, "Missing packs", String.join(", ", names));
         }
         if (!report.skippedEntries().isEmpty()) {
-            Toasts.show(Toasts.SKIPPED, report.skippedEntries().size() + (report.skippedEntries().size() == 1 ? " Datei übersprungen" : " Dateien übersprungen"),
-                    "Unlesbare Einträge, siehe Log");
+            Toasts.show(Toasts.SKIPPED, report.skippedEntries().size() + (report.skippedEntries().size() == 1 ? " file skipped" : " files skipped"),
+                    "Unreadable entries, see the log");
         }
     }
 

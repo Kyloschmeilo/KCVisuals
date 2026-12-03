@@ -20,7 +20,7 @@ public final class PotionHud extends HudElement {
     private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 
     public PotionHud() {
-        super("potions", "Statuseffekte", "Effekte mit Symbol und Restzeit");
+        super("potions", "Status Effects", "Effects with icon and remaining time");
     }
 
     private final List<StatusEffectInstance> list = new ArrayList<>();

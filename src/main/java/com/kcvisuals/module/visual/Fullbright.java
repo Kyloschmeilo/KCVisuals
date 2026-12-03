@@ -12,10 +12,10 @@ import com.kcvisuals.render.ScreenMath;
 public class Fullbright extends Module {
     private static Fullbright instance;
 
-    public final NumberSetting strength = add(new NumberSetting("strength", "Stärke (%)", 100, 10, 100, 5));
+    public final NumberSetting strength = add(new NumberSetting("strength", "Strength (%)", 100, 10, 100, 5));
 
     public Fullbright() {
-        super("fullbright", "Fullbright", "Volle Helligkeit überall, ohne die Gamma-Einstellung zu verändern.");
+        super("fullbright", "Fullbright", "Full brightness everywhere, without changing the gamma setting.");
         instance = this;
     }
 

@@ -24,18 +24,18 @@ import org.joml.Matrix4f;
  * depth-tested textured quads from the world render hook; nothing is sent to the server.
  */
 public class HitParticles extends Module implements WorldRender.Renderer {
-    public static final String MODE_HEARTS = "Herzen";
-    public static final String MODE_STARS = "Sterne";
-    public static final String MODE_SPARKS = "Funken";
+    public static final String MODE_HEARTS = "Hearts";
+    public static final String MODE_STARS = "Stars";
+    public static final String MODE_SPARKS = "Sparks";
     public static final int MAX_PARTICLES = 128;
     private static final Identifier HEART = Identifier.of(KCVisuals.MOD_ID, "textures/particle/heart.png");
     private static final Identifier STAR = Identifier.of(KCVisuals.MOD_ID, "textures/particle/star.png");
     private static final Identifier SPARK = Identifier.of(KCVisuals.MOD_ID, "textures/particle/spark.png");
     private static final float GRAVITY = -2.2f; // blocks/s²
 
-    public final NumberSetting count = add(new NumberSetting("count", "Anzahl", 6, 1, 20, 1));
-    public final ModeSetting mode = add(new ModeSetting("mode", "Art", MODE_HEARTS, MODE_HEARTS, MODE_STARS, MODE_SPARKS));
-    public final ColorSetting color = add(new ColorSetting("color", "Farbe", JumpCircles.PINK));
+    public final NumberSetting count = add(new NumberSetting("count", "Count", 6, 1, 20, 1));
+    public final ModeSetting mode = add(new ModeSetting("mode", "Type", MODE_HEARTS, MODE_HEARTS, MODE_STARS, MODE_SPARKS));
+    public final ColorSetting color = add(new ColorSetting("color", "Color", JumpCircles.PINK));
 
     // Ring buffer: start position, velocity (blocks/s), size, lifetime (s), start time.
     private final double[] px = new double[MAX_PARTICLES], py = new double[MAX_PARTICLES], pz = new double[MAX_PARTICLES];
@@ -46,7 +46,7 @@ public class HitParticles extends Module implements WorldRender.Renderer {
     private Object lastWorld;
 
     public HitParticles() {
-        super("hit_particles", "Trefferpartikel", "Herzen, Sterne oder Funken um das Ziel, wenn du zuschlägst.");
+        super("hit_particles", "Hit Particles", "Hearts, stars or sparks around the target when you hit.");
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (enabled() && world.isClient() && player == mc.player) {

@@ -38,17 +38,17 @@ public class HudTab implements TabPanel {
     /** @param kcParent the screen that was open before the KC menu; handed back when the editor closes. */
     public HudTab(Screen kcParent) {
         this.kcParent = kcParent;
-        edit = new Button(0, 0, 0, EDIT_H, "HUD bearbeiten", Button.Style.PRIMARY, () -> {
+        edit = new Button(0, 0, 0, EDIT_H, "Edit HUD", Button.Style.PRIMARY, () -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             mc.setScreen(new HudEditorScreen(this.kcParent));
         });
-        edit.tooltip("Elemente per Drag & Drop verschieben");
+        edit.tooltip("Move elements with drag & drop");
         for (HudElement e : hud.elements()) {
             order.add(e);
             switches.put(e, new Toggle(0, 0, SWITCH_W, CARD_H, "", e.enabled(), e::setEnabled));
         }
-        background = new ColorPicker(0, 0, 0, ROW_H, "Hintergrundfarbe", hud.background(), hud::setBackground);
-        grid = new Toggle(0, 0, 0, ROW_H, "Am Raster einrasten", hud.gridSnap(), hud::setGridSnap);
+        background = new ColorPicker(0, 0, 0, ROW_H, "Background color", hud.background(), hud::setBackground);
+        grid = new Toggle(0, 0, 0, ROW_H, "Snap to grid", hud.gridSnap(), hud::setGridSnap);
     }
 
     @Override
@@ -133,7 +133,7 @@ public class HudTab implements TabPanel {
         protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
             layout(top);
             edit.render(ctx, mx, my, delta);
-            Draw.text(ctx, "ELEMENTE", x + 2, sectionY1(top) + 2, Theme.TEXT_FAINT);
+            Draw.text(ctx, "ELEMENTS", x + 2, sectionY1(top) + 2, Theme.TEXT_FAINT);
             int cy = cardsY(top);
             for (HudElement e : order) {
                 Toggle t = switches.get(e);
@@ -148,7 +148,7 @@ public class HudTab implements TabPanel {
                 t.render(ctx, mx, my, delta);
                 cy += CARD_H + GAP;
             }
-            Draw.text(ctx, "DARSTELLUNG", x + 2, sectionY2(top) + 2, Theme.TEXT_FAINT);
+            Draw.text(ctx, "APPEARANCE", x + 2, sectionY2(top) + 2, Theme.TEXT_FAINT);
             Draw.roundRect(ctx, x, sectionY2(top) + 10, cw(), ROW_H + 2 + bgRowH() + 2, 6,
                     Theme.withAlpha(Theme.SURFACE, 0.75f));
             grid.render(ctx, mx, my, delta);

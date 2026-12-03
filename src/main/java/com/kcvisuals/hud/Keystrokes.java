@@ -27,7 +27,7 @@ public final class Keystrokes extends HudElement {
     private final float[] anim = new float[6];
 
     public Keystrokes() {
-        super("keystrokes", "Tastenanzeige", "WASD, Maustasten und CPS");
+        super("keystrokes", "Keystrokes", "WASD, mouse buttons and CPS");
     }
 
     /** Called once per rendered frame; detects mouse button presses by their rising edge. */

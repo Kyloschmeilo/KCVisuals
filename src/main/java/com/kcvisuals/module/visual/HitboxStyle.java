@@ -15,11 +15,11 @@ public class HitboxStyle extends Module {
     private static final int VANILLA_BOX = 0xFFFFFFFF;
     private static HitboxStyle instance;
 
-    public final ColorSetting color = add(new ColorSetting("color", "Linienfarbe", Theme.ACCENT));
-    public final NumberSetting width = add(new NumberSetting("width", "Linienbreite", 2.5, 1.0, 6.0, 0.5));
+    public final ColorSetting color = add(new ColorSetting("color", "Line color", Theme.ACCENT));
+    public final NumberSetting width = add(new NumberSetting("width", "Line width", 2.5, 1.0, 6.0, 0.5));
 
     public HitboxStyle() {
-        super("hitbox_style", "Hitbox-Stil", "Farbe und Linienbreite der F3+B-Hitboxen (Größe bleibt unverändert).");
+        super("hitbox_style", "Hitbox Style", "Color and line width of F3+B hitboxes (size stays unchanged).");
         instance = this;
     }
 

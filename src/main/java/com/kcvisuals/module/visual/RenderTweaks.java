@@ -14,18 +14,18 @@ import com.kcvisuals.render.ScreenMath;
 public class RenderTweaks extends Module {
     private static RenderTweaks instance;
 
-    public final BoolSetting fireOff = add(new BoolSetting("fire_off", "Feuer-Overlay aus", false));
-    public final NumberSetting fireHeight = add(new NumberSetting("fire_height", "Feuer-Höhe (%)", 40, 0, 100, 5));
-    public final NumberSetting totemScale = add(new NumberSetting("totem_scale", "Totem-Animation (%)", 50, 0, 100, 5));
-    public final BoolSetting pumpkinOff = add(new BoolSetting("pumpkin_off", "Kürbis-Overlay aus", true));
-    public final BoolSetting hurtCamOff = add(new BoolSetting("hurt_cam_off", "Wackeln bei Schaden aus", true));
-    public final NumberSetting explosionParticles = add(new NumberSetting("explosion_particles", "Explosionspartikel (%)", 50, 0, 100, 5));
+    public final BoolSetting fireOff = add(new BoolSetting("fire_off", "Fire overlay off", false));
+    public final NumberSetting fireHeight = add(new NumberSetting("fire_height", "Fire height (%)", 40, 0, 100, 5));
+    public final NumberSetting totemScale = add(new NumberSetting("totem_scale", "Totem animation (%)", 50, 0, 100, 5));
+    public final BoolSetting pumpkinOff = add(new BoolSetting("pumpkin_off", "Pumpkin overlay off", true));
+    public final BoolSetting hurtCamOff = add(new BoolSetting("hurt_cam_off", "Hurt camera shake off", true));
+    public final NumberSetting explosionParticles = add(new NumberSetting("explosion_particles", "Explosion particles (%)", 50, 0, 100, 5));
 
     private final ParticleBudget explosionBudget = new ParticleBudget();
     private final ParticleBudget blockBudget = new ParticleBudget();
 
     public RenderTweaks() {
-        super("render_tweaks", "Render-Tweaks", "Feuer, Totem, Kürbis, Wackeln bei Schaden und Explosionspartikel.");
+        super("render_tweaks", "Render Tweaks", "Fire, totem, pumpkin, hurt shake and explosion particles.");
         instance = this;
     }
 

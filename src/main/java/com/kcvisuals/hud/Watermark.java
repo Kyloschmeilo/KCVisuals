@@ -12,7 +12,7 @@ public final class Watermark extends HudElement {
     private static final int H = 16;
 
     public Watermark() {
-        super("watermark", "Wasserzeichen", "Name, FPS, Ping und Server");
+        super("watermark", "Watermark", "Name, FPS, ping and server");
     }
 
     private static final String TITLE = "KC Visuals " + version();
@@ -32,7 +32,7 @@ public final class Watermark extends HudElement {
 
     private String buildRest() {
         MinecraftClient mc = mc();
-        String name = mc.getSession() != null ? mc.getSession().getUsername() : "Spieler";
+        String name = mc.getSession() != null ? mc.getSession().getUsername() : "Players";
         return " | " + name + " | " + mc.getCurrentFps() + " FPS | " + ping() + " ms | " + server();
     }
 
@@ -54,7 +54,7 @@ public final class Watermark extends HudElement {
             String n = info.name != null && !info.name.isBlank() ? info.name : info.address;
             return n == null ? "Server" : n;
         }
-        return mc.isInSingleplayer() || mc.world == null ? "Einzelspieler" : "Server";
+        return mc.isInSingleplayer() || mc.world == null ? "Singleplayer" : "Server";
     }
 
 

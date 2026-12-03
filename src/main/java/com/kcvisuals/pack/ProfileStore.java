@@ -102,6 +102,79 @@ public final class ProfileStore {
         }
     }
 
+    /** A profile read from a share string. */
+    public record Shared(String name, Selection selection) {}
+
+    private static final String SHARE_KIND = "kcvisuals-profile";
+    private static final int MAX_SHARE_CHARS = 64 * 1024;
+    private static final int MAX_SHARE_PICKS = 512;
+
+    /** One-line JSON for the clipboard: name and picks (category id → pack id). */
+    public static String exportString(String name, Selection selection) {
+        JsonObject root = new JsonObject();
+        root.addProperty("kind", SHARE_KIND);
+        root.addProperty("version", 1);
+        root.addProperty("name", name);
+        JsonObject p = new JsonObject();
+        selection.picks().forEach(p::addProperty);
+        root.add("picks", p);
+        return new Gson().toJson(root);
+    }
+
+    /**
+     * Parses a share string from {@link #exportString}. Throws IllegalArgumentException if the text is not a KC
+     * Visuals profile. Non-string picks are skipped; the name is cleaned so it is a valid profile name (or null).
+     */
+    public static Shared parseShared(String text) {
+        if (text == null || text.isBlank() || text.length() > MAX_SHARE_CHARS) {
+            throw new IllegalArgumentException("not a profile");
+        }
+        JsonObject root;
+        try {
+            JsonElement e = JsonParser.parseString(text.strip());
+            root = e.isJsonObject() ? e.getAsJsonObject() : null;
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("not a profile", e);
+        }
+        if (root == null || !root.has("kind") || !root.get("kind").isJsonPrimitive()
+                || !SHARE_KIND.equals(root.get("kind").getAsString())
+                || !root.has("picks") || !root.get("picks").isJsonObject()) {
+            throw new IllegalArgumentException("not a profile");
+        }
+        Map<String, String> picks = new LinkedHashMap<>();
+        for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("picks").entrySet()) {
+            JsonElement v = e.getValue();
+            if (picks.size() < MAX_SHARE_PICKS && v.isJsonPrimitive() && v.getAsJsonPrimitive().isString()
+                    && !e.getKey().isBlank() && !v.getAsString().isBlank()) {
+                picks.put(e.getKey(), v.getAsString());
+            }
+        }
+        String name = null;
+        JsonElement n = root.get("name");
+        if (n != null && n.isJsonPrimitive() && n.getAsJsonPrimitive().isString()) {
+            name = cleanName(n.getAsString());
+        }
+        return new Shared(name, Selection.of(picks));
+    }
+
+    /** Removes characters not allowed in profile names; null if nothing valid remains. */
+    static String cleanName(String raw) {
+        StringBuilder b = new StringBuilder();
+        for (char c : raw.toCharArray()) {
+            if (INVALID_CHARS.indexOf(c) < 0 && c >= 32) {
+                b.append(c);
+            }
+        }
+        String s = b.toString().strip();
+        while (s.endsWith(".")) {
+            s = s.substring(0, s.length() - 1).strip();
+        }
+        if (s.length() > 40) {
+            s = s.substring(0, 40).strip();
+        }
+        return s.isEmpty() || s.equals("..") ? null : s;
+    }
+
     public void delete(String name) {
         try {
             Files.deleteIfExists(file(name));

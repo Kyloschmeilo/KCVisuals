@@ -19,19 +19,19 @@ public class CustomSky extends Module {
 
     private static CustomSky instance;
 
-    public final ColorSetting top = add(new ColorSetting("top", "Himmel oben", DEFAULT_TOP));
-    public final ColorSetting horizon = add(new ColorSetting("horizon", "Horizont", DEFAULT_HORIZON));
-    public final BoolSetting stars = add(new BoolSetting("stars", "Sterne", true));
-    public final NumberSetting starBrightness = add(new NumberSetting("star_brightness", "Sternhelligkeit", 1.0, 0.0, 1.0, 0.05));
-    public final BoolSetting noFog = add(new BoolSetting("no_fog", "Nebel aus (nur Oberwelt)", false));
-    public final BoolSetting fixedTime = add(new BoolSetting("fixed_time", "Feste Uhrzeit", true));
-    public final NumberSetting time = add(new NumberSetting("time", "Uhrzeit (Ticks)", 18000, 0, 24000, 250));
+    public final ColorSetting top = add(new ColorSetting("top", "Sky top", DEFAULT_TOP));
+    public final ColorSetting horizon = add(new ColorSetting("horizon", "Horizon", DEFAULT_HORIZON));
+    public final BoolSetting stars = add(new BoolSetting("stars", "Stars", true));
+    public final NumberSetting starBrightness = add(new NumberSetting("star_brightness", "Star brightness", 1.0, 0.0, 1.0, 0.05));
+    public final BoolSetting noFog = add(new BoolSetting("no_fog", "No fog (overworld only)", false));
+    public final BoolSetting fixedTime = add(new BoolSetting("fixed_time", "Fixed time", true));
+    public final NumberSetting time = add(new NumberSetting("time", "Time (ticks)", 18000, 0, 24000, 250));
 
     /** Set while the overworld atmospheric fog modifier is the active one this frame (not blindness, water, lava, other dimensions). */
     private static boolean atmosphericFog;
 
     public CustomSky() {
-        super("custom_sky", "Eigener Himmel", "Himmelsfarben, Sterne, Nebel und eine feste Uhrzeit – nur optisch.");
+        super("custom_sky", "Custom Sky", "Sky colors, stars, fog and a fixed time of day – visual only.");
         instance = this;
     }
 

@@ -57,7 +57,7 @@ public class KCVisuals implements ClientModInitializer {
         try {
             paths.ensureDirs();
         } catch (IOException e) {
-            LOGGER.error("Konnte KC-Visuals-Ordner nicht anlegen", e);
+            LOGGER.error("Could not create KC Visuals folder", e);
         }
         // Registration order is explicit: everything that owns persisted state must exist before the config is read.
         registerModules();
@@ -87,6 +87,9 @@ public class KCVisuals implements ClientModInitializer {
         MODULES.register(new com.kcvisuals.module.visual.HitColor());
         MODULES.register(new com.kcvisuals.module.visual.DamageNumbers());
         MODULES.register(new com.kcvisuals.module.visual.HitParticles());
+        MODULES.register(new com.kcvisuals.module.visual.HitSounds());
+        MODULES.register(new com.kcvisuals.module.visual.KillEffect());
+        MODULES.register(new com.kcvisuals.module.visual.TotemPops());
         MODULES.register(new com.kcvisuals.module.visual.HitboxStyle());
         MODULES.register(new com.kcvisuals.module.visual.CustomHand());
         MODULES.register(new com.kcvisuals.module.visual.CustomSky());

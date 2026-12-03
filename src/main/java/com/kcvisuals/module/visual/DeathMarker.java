@@ -24,16 +24,16 @@ import net.minecraft.world.World;
  * so it is shown regardless of reduced debug info.
  */
 public class DeathMarker extends Module implements WorldRender.Renderer, WorldRender.Ticker, WorldRender.AlwaysTicks {
-    public final ColorSetting color = add(new ColorSetting("color", "Farbe", Theme.ACCENT));
-    public final BoolSetting beam = add(new BoolSetting("beam", "Lichtstrahl", true));
-    public final BoolSetting label = add(new BoolSetting("label", "Entfernung anzeigen", true));
+    public final ColorSetting color = add(new ColorSetting("color", "Color", Theme.ACCENT));
+    public final BoolSetting beam = add(new BoolSetting("beam", "Light beam", true));
+    public final BoolSetting label = add(new BoolSetting("label", "Show distance", true));
 
     private RegistryKey<World> dim;
     private double mx, my, mz;
     private boolean recordedThisDeath;
 
     public DeathMarker() {
-        super("death_marker", "Todesmarker", "Markiert deinen letzten Todespunkt in der aktuellen Dimension.");
+        super("death_marker", "Death Marker", "Marks your last death location in the current dimension.");
     }
 
     /** Sets the marker explicitly (death observed or restored). */

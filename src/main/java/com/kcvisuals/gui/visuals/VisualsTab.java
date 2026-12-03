@@ -7,6 +7,7 @@ import com.kcvisuals.gui.widget.ColorPicker;
 import com.kcvisuals.gui.widget.Draw;
 import com.kcvisuals.gui.widget.ScrollPanel;
 import com.kcvisuals.gui.widget.Slider;
+import com.kcvisuals.gui.widget.TextField;
 import com.kcvisuals.gui.widget.Toggle;
 import com.kcvisuals.gui.widget.Widget;
 import com.kcvisuals.module.Module;
@@ -19,6 +20,7 @@ import com.kcvisuals.module.setting.Setting;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.DrawContext;
 
@@ -31,22 +33,42 @@ public class VisualsTab implements TabPanel {
     private static final int GAP = 6;
     private static final int PAD = 6;
     private static final int SWITCH_W = 44;
+    private static final int SEARCH_H = 20;
 
     private final ModuleManager modules;
     private final Map<Module, Card> cards = new IdentityHashMap<>();
     private final List<Card> order = new ArrayList<>();
+    /** Cards matching the search query, in registration order. */
+    private final List<Card> shown = new ArrayList<>();
     private final ModuleList list = new ModuleList();
+    private final TextField search;
     private ColorPicker accent;
     private int x, y, w, h;
 
     public VisualsTab(ModuleManager modules) {
         this.modules = modules;
-        this.accent = new ColorPicker(0, 0, 0, ROW_H, "Akzentfarbe", Theme.ACCENT, this::onAccent);
+        this.accent = new ColorPicker(0, 0, 0, ROW_H, "Accent color", Theme.ACCENT, this::onAccent);
         for (Module m : modules.all()) {
             Card c = new Card(m);
             cards.put(m, c);
             order.add(c);
         }
+        shown.addAll(order);
+        this.search = new TextField(0, 0, 0, SEARCH_H, "Search modules…").searchIcon(true).maxLength(32)
+                .onChange(this::filter);
+    }
+
+    /** Keeps the cards whose name or description contains the query (case-insensitive). */
+    private void filter(String query) {
+        String q = query.strip().toLowerCase(Locale.ROOT);
+        shown.clear();
+        for (Card c : order) {
+            if (q.isEmpty() || c.module.name().toLowerCase(Locale.ROOT).contains(q)
+                    || c.module.description().toLowerCase(Locale.ROOT).contains(q)) {
+                shown.add(c);
+            }
+        }
+        list.scrollToTop();
     }
 
     private void onAccent(int v) {
@@ -72,27 +94,47 @@ public class VisualsTab implements TabPanel {
         this.y = y;
         this.w = w;
         this.h = h;
-        list.setBounds(x, y, w, h);
+        search.setBounds(x, y, Math.max(80, w - 8), SEARCH_H);
+        list.setBounds(x, y + SEARCH_H + 6, w, h - SEARCH_H - 6);
     }
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
         if (order.isEmpty()) {
-            Draw.textCentered(ctx, "Noch keine Module", x + w / 2, y + h / 2 - 4, Theme.TEXT_FAINT);
+            Draw.textCentered(ctx, "No modules yet", x + w / 2, y + h / 2 - 4, Theme.TEXT_FAINT);
             return;
         }
+        search.render(ctx, mx, my, delta);
         list.render(ctx, mx, my, delta);
+        if (shown.isEmpty()) {
+            int top = y + SEARCH_H + 6 + ROW_H + 8 + (accent.isExpanded() ? ColorPicker.EXPANDED_H + 4 : 0);
+            Draw.textCentered(ctx, Draw.ellipsize("No module matches “" + search.text().strip() + "”", w - 16),
+                    x + w / 2, top + 16, Theme.TEXT_FAINT);
+        }
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (search.mouseClicked(mx, my, button)) {
+            return true;
+        }
         return list.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return search.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        return search.charTyped(chr, modifiers);
     }
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         boolean any = list.mouseReleased(mx, my, button) | accent.mouseReleased(mx, my, button);
-        for (Card c : order) {
+        for (Card c : shown) {
             for (Widget wd : c.widgets) {
                 any |= wd.mouseReleased(mx, my, button);
             }
@@ -105,7 +147,7 @@ public class VisualsTab implements TabPanel {
         if (list.mouseDragged(mx, my, button, dx, dy) || accent.mouseDragged(mx, my, button, dx, dy)) {
             return true;
         }
-        for (Card c : order) {
+        for (Card c : shown) {
             for (Widget wd : c.widgets) {
                 if (wd.mouseDragged(mx, my, button, dx, dy)) {
                     return true;
@@ -132,7 +174,7 @@ public class VisualsTab implements TabPanel {
         @Override
         protected int contentHeight() {
             int total = accentHeight();
-            for (Card c : order) {
+            for (Card c : shown) {
                 total += c.height() + GAP;
             }
             return Math.max(0, total - GAP);
@@ -143,7 +185,7 @@ public class VisualsTab implements TabPanel {
             int cw = w - 8; // leave room for the scrollbar
             accent.setBounds(x + PAD + 4, top + 4, cw - 2 * PAD - 8, ROW_H);
             int cy = top + accentHeight();
-            for (Card c : order) {
+            for (Card c : shown) {
                 c.layout(x, cy, cw);
                 cy += c.height() + GAP;
             }
@@ -156,7 +198,7 @@ public class VisualsTab implements TabPanel {
             Draw.roundRect(ctx, x, top, cw, ROW_H + 8 + (accent.isExpanded() ? ColorPicker.EXPANDED_H + 4 : 0), 6,
                     Theme.withAlpha(Theme.SURFACE, 0.75f));
             accent.render(ctx, mx, my, delta);
-            for (Card c : order) {
+            for (Card c : shown) {
                 c.render(ctx, mx, my, delta);
             }
         }
@@ -167,7 +209,7 @@ public class VisualsTab implements TabPanel {
             if (accent.mouseClicked(mx, cy + y - scroll(), button)) {
                 return true;
             }
-            for (Card c : order) {
+            for (Card c : shown) {
                 if (c.mouseClicked(mx, cy + y - scroll(), button)) {
                     return true;
                 }

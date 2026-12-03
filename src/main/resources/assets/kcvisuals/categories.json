@@ -1,7 +1,7 @@
 {
   "categories": [
     {
-      "id": "swords", "group": "Waffen", "displayName": "Schwerter",
+      "id": "swords", "group": "Weapons", "displayName": "Swords",
       "previewPath": "textures/item/diamond_sword.png",
       "paths": [
         "textures/item/wooden_sword*", "textures/item/stone_sword*", "textures/item/iron_sword*", "textures/item/golden_sword*",
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "id": "axes", "group": "Waffen", "displayName": "Äxte",
+      "id": "axes", "group": "Weapons", "displayName": "Axes",
       "previewPath": "textures/item/netherite_axe.png",
       "paths": [
         "textures/item/wooden_axe*", "textures/item/stone_axe*", "textures/item/iron_axe*", "textures/item/golden_axe*",
@@ -25,12 +25,12 @@
       ]
     },
     {
-      "id": "mace", "group": "Waffen", "displayName": "Streitkolben",
+      "id": "mace", "group": "Weapons", "displayName": "Mace",
       "previewPath": "textures/item/mace.png",
       "paths": ["textures/item/mace*", "models/item/mace*", "items/mace*", "textures/item/heavy_core*", "models/item/heavy_core*", "items/heavy_core*"]
     },
     {
-      "id": "bow", "group": "Waffen", "displayName": "Bogen",
+      "id": "bow", "group": "Weapons", "displayName": "Bow",
       "previewPath": "textures/item/bow.png",
       "paths": [
         "textures/item/bow.png*", "textures/item/bow_pulling_*", "textures/item/bow_standby*",
@@ -39,17 +39,17 @@
       ]
     },
     {
-      "id": "crossbow", "group": "Waffen", "displayName": "Armbrust",
+      "id": "crossbow", "group": "Weapons", "displayName": "Crossbow",
       "previewPath": "textures/item/crossbow_standby.png",
       "paths": ["textures/item/crossbow*", "models/item/crossbow*", "items/crossbow*"]
     },
     {
-      "id": "trident", "group": "Waffen", "displayName": "Dreizack",
+      "id": "trident", "group": "Weapons", "displayName": "Trident",
       "previewPath": "textures/item/trident.png",
       "paths": ["textures/item/trident*", "models/item/trident*", "items/trident*", "textures/entity/trident*", "textures/entity/trident/*"]
     },
     {
-      "id": "arrows", "group": "Waffen", "displayName": "Pfeile",
+      "id": "arrows", "group": "Weapons", "displayName": "Arrows",
       "previewPath": "textures/item/arrow.png",
       "paths": [
         "textures/item/arrow*", "textures/item/tipped_arrow*", "textures/item/spectral_arrow*",
@@ -59,7 +59,7 @@
       ]
     },
     {
-      "id": "armor_netherite", "group": "Rüstung", "displayName": "Netherit-Rüstung",
+      "id": "armor_netherite", "group": "Armor", "displayName": "Netherite Armor",
       "previewPath": "textures/item/netherite_chestplate.png",
       "paths": [
         "textures/item/netherite_helmet*", "textures/item/netherite_chestplate*", "textures/item/netherite_leggings*", "textures/item/netherite_boots*",
@@ -70,7 +70,7 @@
       ]
     },
     {
-      "id": "armor_diamond", "group": "Rüstung", "displayName": "Diamant-Rüstung",
+      "id": "armor_diamond", "group": "Armor", "displayName": "Diamond Armor",
       "previewPath": "textures/item/diamond_chestplate.png",
       "paths": [
         "textures/item/diamond_helmet*", "textures/item/diamond_chestplate*", "textures/item/diamond_leggings*", "textures/item/diamond_boots*",
@@ -81,7 +81,7 @@
       ]
     },
     {
-      "id": "armor_layers", "group": "Rüstung", "displayName": "Andere Rüstung & Glanz",
+      "id": "armor_layers", "group": "Armor", "displayName": "Other Armor & Glint",
       "previewPath": "textures/item/iron_chestplate.png",
       "paths": [
         "textures/item/iron_helmet*", "textures/item/iron_chestplate*", "textures/item/iron_leggings*", "textures/item/iron_boots*",
@@ -110,7 +110,7 @@
       ]
     },
     {
-      "id": "elytra", "group": "Rüstung", "displayName": "Elytren",
+      "id": "elytra", "group": "Armor", "displayName": "Elytra",
       "previewPath": "textures/item/elytra.png",
       "paths": [
         "textures/item/elytra*", "models/item/elytra*", "items/elytra*",
@@ -118,7 +118,7 @@
       ]
     },
     {
-      "id": "shield", "group": "Rüstung", "displayName": "Schild",
+      "id": "shield", "group": "Armor", "displayName": "Shield",
       "previewPath": "textures/item/shield.png",
       "paths": [
         "textures/item/shield*", "models/item/shield*", "items/shield*",
@@ -126,7 +126,7 @@
       ]
     },
     {
-      "id": "end_crystal", "group": "Crystal PvP", "displayName": "Endkristall",
+      "id": "end_crystal", "group": "Crystal PvP", "displayName": "End Crystal",
       "previewPath": "textures/item/end_crystal.png",
       "paths": [
         "textures/entity/end_crystal/*", "textures/entity/endercrystal/*",
@@ -143,14 +143,14 @@
       ]
     },
     {
-      "id": "respawn_anchor", "group": "Crystal PvP", "displayName": "Seelenanker",
+      "id": "respawn_anchor", "group": "Crystal PvP", "displayName": "Respawn Anchor",
       "previewPath": "textures/block/respawn_anchor_top.png",
       "paths": [
         "textures/block/respawn_anchor_*", "models/block/respawn_anchor*", "models/item/respawn_anchor*", "items/respawn_anchor*"
       ]
     },
     {
-      "id": "glowstone", "group": "Crystal PvP", "displayName": "Leuchtstein",
+      "id": "glowstone", "group": "Crystal PvP", "displayName": "Glowstone",
       "previewPath": "textures/block/glowstone.png",
       "paths": [
         "textures/block/glowstone.png*", "textures/item/glowstone_dust*",
@@ -166,12 +166,12 @@
       ]
     },
     {
-      "id": "ender_pearl", "group": "Items", "displayName": "Enderperle",
+      "id": "ender_pearl", "group": "Items", "displayName": "Ender Pearl",
       "previewPath": "textures/item/ender_pearl.png",
       "paths": ["textures/item/ender_pearl*", "models/item/ender_pearl*", "items/ender_pearl*"]
     },
     {
-      "id": "golden_apple", "group": "Items", "displayName": "Goldener Apfel",
+      "id": "golden_apple", "group": "Items", "displayName": "Golden Apple",
       "previewPath": "textures/item/golden_apple.png",
       "paths": [
         "textures/item/golden_apple*", "models/item/golden_apple*", "items/golden_apple*",
@@ -179,7 +179,7 @@
       ]
     },
     {
-      "id": "wind_charge", "group": "Items", "displayName": "Windkugel",
+      "id": "wind_charge", "group": "Items", "displayName": "Wind Charge",
       "previewPath": "textures/item/wind_charge.png",
       "paths": [
         "textures/item/wind_charge*", "models/item/wind_charge*", "items/wind_charge*",
@@ -188,7 +188,7 @@
       ]
     },
     {
-      "id": "potions", "group": "Items", "displayName": "Tränke",
+      "id": "potions", "group": "Items", "displayName": "Potions",
       "previewPath": "textures/item/splash_potion.png",
       "paths": [
         "textures/item/potion*", "textures/item/splash_potion*", "textures/item/lingering_potion*", "textures/item/glass_bottle*",
@@ -197,7 +197,7 @@
       ]
     },
     {
-      "id": "splash_particles", "group": "Partikel", "displayName": "Trank-Partikel",
+      "id": "splash_particles", "group": "Particles", "displayName": "Potion Particles",
       "previewPath": "textures/particle/splash_0.png",
       "paths": [
         "textures/particle/splash_*", "textures/particle/effect_*", "textures/particle/spell_*", "textures/particle/bubble*",
@@ -206,14 +206,14 @@
       ]
     },
     {
-      "id": "cobweb", "group": "Welt", "displayName": "Spinnennetz",
+      "id": "cobweb", "group": "World", "displayName": "Cobweb",
       "previewPath": "textures/block/cobweb.png",
       "paths": [
         "textures/block/cobweb.png*", "textures/item/cobweb*", "models/item/cobweb*", "items/cobweb*", "models/block/cobweb*"
       ]
     },
     {
-      "id": "water_lava", "group": "Welt", "displayName": "Wasser & Lava",
+      "id": "water_lava", "group": "World", "displayName": "Water & Lava",
       "previewPath": "textures/block/water_still.png",
       "paths": [
         "textures/block/water_*", "textures/block/lava_*",
@@ -223,7 +223,7 @@
       ]
     },
     {
-      "id": "fire", "group": "Welt", "displayName": "Feuer",
+      "id": "fire", "group": "World", "displayName": "Fire",
       "previewPath": "textures/block/fire_0.png",
       "paths": [
         "textures/block/fire_0.png*", "textures/block/fire_1.png*", "textures/block/fire_2.png*",
@@ -234,7 +234,7 @@
       ]
     },
     {
-      "id": "explosion_particles", "group": "Partikel", "displayName": "Explosionen",
+      "id": "explosion_particles", "group": "Particles", "displayName": "Explosions",
       "previewPath": "textures/particle/explosion_0.png",
       "paths": [
         "textures/particle/explosion*", "textures/particle/big_smoke_*", "textures/particle/generic_*",
@@ -242,7 +242,7 @@
       ]
     },
     {
-      "id": "crit_particles", "group": "Partikel", "displayName": "Krit- & Trefferpartikel",
+      "id": "crit_particles", "group": "Particles", "displayName": "Crit & Hit Particles",
       "previewPath": "textures/particle/critical_hit.png",
       "paths": [
         "textures/particle/critical_hit*", "textures/particle/damage*", "textures/particle/sweep_*",
@@ -250,14 +250,14 @@
       ]
     },
     {
-      "id": "hotbar", "group": "Oberfläche", "displayName": "Hotbar",
+      "id": "hotbar", "group": "Interface", "displayName": "Hotbar",
       "previewPath": "textures/gui/sprites/hud/hotbar.png",
       "paths": [
         "textures/gui/sprites/hud/hotbar*"
       ]
     },
     {
-      "id": "hud_icons", "group": "Oberfläche", "displayName": "HUD-Symbole",
+      "id": "hud_icons", "group": "Interface", "displayName": "HUD Icons",
       "previewPath": "textures/gui/sprites/hud/heart/full.png",
       "paths": [
         "textures/gui/sprites/hud/heart/*", "textures/gui/sprites/hud/food_*", "textures/gui/sprites/hud/armor_*",
@@ -267,19 +267,19 @@
       ]
     },
     {
-      "id": "crosshair", "group": "Oberfläche", "displayName": "Fadenkreuz",
+      "id": "crosshair", "group": "Interface", "displayName": "Crosshair",
       "previewPath": "textures/gui/sprites/hud/crosshair.png",
       "paths": ["textures/gui/sprites/hud/crosshair*"]
     },
     {
-      "id": "inventory_gui", "group": "Oberfläche", "displayName": "Inventar & Kisten",
+      "id": "inventory_gui", "group": "Interface", "displayName": "Inventory & Chests",
       "previewPath": "textures/gui/container/inventory.png",
       "paths": [
         "textures/gui/container/*", "textures/gui/sprites/container/*", "textures/gui/sprites/recipe_book/*"
       ]
     },
     {
-      "id": "sky", "group": "Welt", "displayName": "Himmel & Wolken",
+      "id": "sky", "group": "World", "displayName": "Sky & Clouds",
       "previewPath": "textures/environment/celestial/sun.png",
       "paths": [
         "textures/environment/*", "optifine/sky/*", "mcpatcher/sky/*"

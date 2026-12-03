@@ -36,9 +36,9 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
     /** Line-of-sight refresh interval per entity, in ticks. */
     public static final int LOS_INTERVAL = 3;
 
-    public final ColorSetting color1 = add(new ColorSetting("color1", "Farbe 1", RED));
-    public final ColorSetting color2 = add(new ColorSetting("color2", "Farbe 2", Theme.ACCENT));
-    public final NumberSetting size = add(new NumberSetting("size", "Größe", 1.0, 0.5, 2.0, 0.1));
+    public final ColorSetting color1 = add(new ColorSetting("color1", "Color 1", RED));
+    public final ColorSetting color2 = add(new ColorSetting("color2", "Color 2", Theme.ACCENT));
+    public final NumberSetting size = add(new NumberSetting("size", "Size", 1.0, 0.5, 2.0, 0.1));
 
     /** Single-character strings for ASCII, so the per-character gradient does not allocate every frame. */
     private static final String[] CHARS = new String[128];
@@ -69,7 +69,7 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
     private Object lastWorld;
 
     public DamageNumbers() {
-        super("damage_numbers", "Schadenszahlen", "Schwebende Schadenszahlen über getroffenen Wesen.");
+        super("damage_numbers", "Damage Numbers", "Floating damage numbers above hit entities.");
         WorldRenderEvents.END_EXTRACTION.register(ctx -> frustum = ctx.frustum());
     }
 

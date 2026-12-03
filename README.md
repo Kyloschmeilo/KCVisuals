@@ -15,9 +15,9 @@ KC Visuals ist eine private, rein clientseitige Fabric-Mod für Minecraft 1.21.1
 Das Menü öffnest du mit `/kcv` oder über Mod Menu. Es hat vier Reiter:
 
 - **Packs**: links die Kategorien, rechts die Packs, die diese Kategorie enthalten (mit Vorschau). Pro Kategorie ein Pack wählen oder „Vanilla“. Mit **Anwenden** wird das Pack gebaut, aktiviert und die Ressourcen werden neu geladen. „Zurücksetzen“ setzt alle Kategorien auf Vanilla (wirkt erst mit „Anwenden“).
-- **Visuals**: alle Module ein- und ausschalten und einstellen; oben die anpassbare Akzentfarbe des Menüs.
+- **Visuals**: alle Module ein- und ausschalten und einstellen; oben ein Suchfeld und die anpassbare Akzentfarbe des Menüs.
 - **HUD**: HUD-Elemente ein- und ausschalten und einstellen; der HUD-Editor erlaubt das Verschieben per Maus.
-- **Profile**: Profile anlegen, duplizieren, umbenennen, aktivieren und löschen. Das aktive Profil wird beim Start automatisch angewendet.
+- **Profile**: Profile anlegen, duplizieren, umbenennen, aktivieren und löschen. Das aktive Profil wird beim Start automatisch angewendet. „Export“ kopiert ein Profil in die Zwischenablage, „Import“ legt aus der Zwischenablage ein neues an (Name aus dem Feld oben, sonst aus dem Export).
 
 ## Visual-Module
 
@@ -27,6 +27,9 @@ Das Menü öffnest du mit `/kcv` oder über Mod Menu. Es hat vier Reiter:
 - Trefferfarbe: färbt getroffene Wesen in deiner Farbe.
 - Schadenszahlen: schwebende Zahlen über getroffenen Wesen.
 - Trefferpartikel: Herzen, Sterne oder Funken am Ziel.
+- Treffer-Sounds: zusätzlicher Sound nur für dich bei jedem Treffer (Orb, Klick, Crit, Glocke, Bass, Chime, Hat).
+- Kill-Effekt: Blitz oder Ring mit Funken, wo etwas stirbt, das du kurz vorher getroffen hast, optional mit Donner.
+- Totem-Pops: Ring, Funken und Pop-Zähler, wenn ein Spieler ein Totem verbraucht.
 - Hitbox-Stil: Farbe und Linienbreite der F3+B-Hitboxen.
 - Eigene Hand: Position, Größe, Drehung und Schlagtempo der Hand.
 - Eigener Himmel: Himmelsfarben, Sterne, Nebel aus (nur Oberwelt; Nether und End behalten ihren Nebel) und feste Uhrzeit.
@@ -42,6 +45,7 @@ Das Menü öffnest du mit `/kcv` oder über Mod Menu. Es hat vier Reiter:
 - Tastenanzeige: WASD, Maustasten und CPS.
 - Rüstung & Totems: Totem-Anzahl und Haltbarkeit der Rüstung.
 - Koordinaten: XYZ und Blickrichtung.
+- Combo-Zähler: Treffer in Folge, ohne selbst Schaden zu nehmen, plus Bestwert.
 
 ## Wo liegen die Daten?
 

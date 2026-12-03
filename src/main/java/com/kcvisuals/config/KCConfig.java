@@ -86,7 +86,7 @@ public class KCConfig {
                 Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            LOG.error("Konnte Konfiguration nicht speichern", e);
+            LOG.error("Could not save config", e);
         }
     }
 
@@ -114,7 +114,7 @@ public class KCConfig {
                 cfg.hud = h.getAsJsonObject();
             }
         } catch (RuntimeException e) {
-            LOG.error("Fehler beim Lesen der HUD-Konfiguration", e);
+            LOG.error("Error reading HUD config", e);
         }
         try {
             JsonElement t = root.get("theme");
@@ -151,7 +151,7 @@ public class KCConfig {
                 try {
                     s.fromJson(st.getAsJsonObject().get(s.key()));
                 } catch (RuntimeException e) {
-                    LOG.error("Fehler beim Lesen der Einstellung {}.{}", m.id(), s.key(), e);
+                    LOG.error("Error reading setting {}.{}", m.id(), s.key(), e);
                 }
             }
         }
@@ -160,7 +160,7 @@ public class KCConfig {
             try {
                 m.setEnabled(en.getAsBoolean());
             } catch (RuntimeException e) {
-                LOG.error("Modul {} konnte nicht aktiviert werden", m.id(), e);
+                LOG.error("Module {} could not be enabled", m.id(), e);
             }
         }
     }
@@ -169,7 +169,7 @@ public class KCConfig {
         try {
             Files.move(file, file.resolveSibling(file.getFileName() + ".bak"), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            LOG.error("Konnte Sicherung nicht anlegen", e);
+            LOG.error("Could not create backup", e);
         }
     }
 }

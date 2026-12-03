@@ -18,16 +18,16 @@ import net.minecraft.entity.player.PlayerEntity;
 /** Expanding, fading gradient rings at the feet when a player jumps or lands. */
 public class JumpCircles extends Module implements WorldRender.Renderer, WorldRender.Ticker {
     public static final int MAX_CIRCLES = 32;
-    public static final String MODE_OWN = "Nur eigene";
-    public static final String MODE_ALL = "Alle Spieler";
+    public static final String MODE_OWN = "Own only";
+    public static final String MODE_ALL = "All players";
     public static final int PINK = 0xFFFF5CC8;
 
-    public final ColorSetting color1 = add(new ColorSetting("color1", "Farbe 1", Theme.ACCENT));
-    public final ColorSetting color2 = add(new ColorSetting("color2", "Farbe 2", PINK));
+    public final ColorSetting color1 = add(new ColorSetting("color1", "Color 1", Theme.ACCENT));
+    public final ColorSetting color2 = add(new ColorSetting("color2", "Color 2", PINK));
     public final NumberSetting radius = add(new NumberSetting("radius", "Radius", 1.2, 0.4, 3.0, 0.1));
-    public final NumberSetting duration = add(new NumberSetting("duration", "Dauer (s)", 0.6, 0.2, 2.0, 0.1));
-    public final BoolSetting onLand = add(new BoolSetting("on_land", "Auch beim Landen", true));
-    public final ModeSetting mode = add(new ModeSetting("mode", "Spieler", MODE_OWN, MODE_OWN, MODE_ALL));
+    public final NumberSetting duration = add(new NumberSetting("duration", "Duration (s)", 0.6, 0.2, 2.0, 0.1));
+    public final BoolSetting onLand = add(new BoolSetting("on_land", "Also on landing", true));
+    public final ModeSetting mode = add(new ModeSetting("mode", "Players", MODE_OWN, MODE_OWN, MODE_ALL));
 
     // Ring buffer of active circles (no per-frame allocation).
     private final double[] cx = new double[MAX_CIRCLES], cy = new double[MAX_CIRCLES], cz = new double[MAX_CIRCLES];
@@ -42,7 +42,7 @@ public class JumpCircles extends Module implements WorldRender.Renderer, WorldRe
     }
 
     public JumpCircles() {
-        super("jump_circles", "Sprungkreise", "Leuchtende Ringe an den Füßen beim Springen und Landen.");
+        super("jump_circles", "Jump Circles", "Glowing rings at your feet when jumping and landing.");
     }
 
     @Override

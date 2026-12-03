@@ -15,20 +15,20 @@ import net.minecraft.util.math.RotationAxis;
 public class CustomHand extends Module {
     private static CustomHand instance;
 
-    public final NumberSetting mainX = add(new NumberSetting("main_x", "Haupthand X", 0.0, -1.0, 1.0, 0.02));
-    public final NumberSetting mainY = add(new NumberSetting("main_y", "Haupthand Y", -0.1, -1.0, 1.0, 0.02));
-    public final NumberSetting mainZ = add(new NumberSetting("main_z", "Haupthand Z", 0.0, -1.0, 1.0, 0.02));
-    public final NumberSetting offX = add(new NumberSetting("off_x", "Nebenhand X", 0.0, -1.0, 1.0, 0.02));
-    public final NumberSetting offY = add(new NumberSetting("off_y", "Nebenhand Y", -0.1, -1.0, 1.0, 0.02));
-    public final NumberSetting offZ = add(new NumberSetting("off_z", "Nebenhand Z", 0.0, -1.0, 1.0, 0.02));
-    public final NumberSetting scale = add(new NumberSetting("scale", "Größe", 0.75, 0.3, 1.5, 0.05));
-    public final NumberSetting rotX = add(new NumberSetting("rot_x", "Drehung X", 0.0, -180.0, 180.0, 5.0));
-    public final NumberSetting rotY = add(new NumberSetting("rot_y", "Drehung Y", 0.0, -180.0, 180.0, 5.0));
-    public final NumberSetting rotZ = add(new NumberSetting("rot_z", "Drehung Z", 0.0, -180.0, 180.0, 5.0));
-    public final NumberSetting swingSpeed = add(new NumberSetting("swing_speed", "Schlaggeschwindigkeit", 1.0, 0.5, 2.0, 0.05));
+    public final NumberSetting mainX = add(new NumberSetting("main_x", "Main hand X", 0.0, -1.0, 1.0, 0.02));
+    public final NumberSetting mainY = add(new NumberSetting("main_y", "Main hand Y", -0.1, -1.0, 1.0, 0.02));
+    public final NumberSetting mainZ = add(new NumberSetting("main_z", "Main hand Z", 0.0, -1.0, 1.0, 0.02));
+    public final NumberSetting offX = add(new NumberSetting("off_x", "Off hand X", 0.0, -1.0, 1.0, 0.02));
+    public final NumberSetting offY = add(new NumberSetting("off_y", "Off hand Y", -0.1, -1.0, 1.0, 0.02));
+    public final NumberSetting offZ = add(new NumberSetting("off_z", "Off hand Z", 0.0, -1.0, 1.0, 0.02));
+    public final NumberSetting scale = add(new NumberSetting("scale", "Size", 0.75, 0.3, 1.5, 0.05));
+    public final NumberSetting rotX = add(new NumberSetting("rot_x", "Rotation X", 0.0, -180.0, 180.0, 5.0));
+    public final NumberSetting rotY = add(new NumberSetting("rot_y", "Rotation Y", 0.0, -180.0, 180.0, 5.0));
+    public final NumberSetting rotZ = add(new NumberSetting("rot_z", "Rotation Z", 0.0, -180.0, 180.0, 5.0));
+    public final NumberSetting swingSpeed = add(new NumberSetting("swing_speed", "Swing speed", 1.0, 0.5, 2.0, 0.05));
 
     public CustomHand() {
-        super("custom_hand", "Eigene Hand", "Position, Größe und Drehung der Hand und gehaltener Items, Schlagtempo.");
+        super("custom_hand", "Custom Hand", "Position, size and rotation of your hand and held items, plus swing speed.");
         instance = this;
     }
 

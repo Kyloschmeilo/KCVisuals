@@ -26,13 +26,14 @@ import org.lwjgl.glfw.GLFW;
 public class ProfilesTab implements TabPanel {
     private static final int BAR_H = 20;
     private static final int ROW_H = 24;
+    private static final int HEAD_BTN_H = 18;
     private static final long CONFIRM_MS = 3000;
 
     private record Info(String name, Selection selection, int dropped) {}
 
     private final PackSession session;
     private final TextField name;
-    private final Button create, duplicate, rename, activate, delete;
+    private final Button create, duplicate, rename, activate, delete, export, importBtn;
     private final ProfileList list;
     private final PickList picks;
     private final List<Info> profiles = new ArrayList<>();
@@ -49,12 +50,16 @@ public class ProfilesTab implements TabPanel {
 
     public ProfilesTab(PackSession session) {
         this.session = session;
-        this.name = new TextField(0, 0, 0, BAR_H, "Profilname…").maxLength(40).onEnter(this::doCreate);
-        this.create = new Button(0, 0, 0, BAR_H, "Neu", Button.Style.SECONDARY, this::doCreate);
-        this.duplicate = new Button(0, 0, 0, BAR_H, "Duplizieren", Button.Style.SECONDARY, this::doDuplicate);
-        this.rename = new Button(0, 0, 0, BAR_H, "Umbenennen", Button.Style.SECONDARY, this::doRename);
-        this.activate = new Button(0, 0, 0, BAR_H, "Aktivieren", Button.Style.PRIMARY, this::doActivate);
-        this.delete = new Button(0, 0, 0, BAR_H, "Löschen", Button.Style.DANGER, this::doDelete);
+        this.name = new TextField(0, 0, 0, BAR_H, "Profile name…").maxLength(40).onEnter(this::doCreate);
+        this.create = new Button(0, 0, 0, BAR_H, "New", Button.Style.SECONDARY, this::doCreate);
+        this.duplicate = new Button(0, 0, 0, BAR_H, "Duplicate", Button.Style.SECONDARY, this::doDuplicate);
+        this.rename = new Button(0, 0, 0, BAR_H, "Rename", Button.Style.SECONDARY, this::doRename);
+        this.activate = new Button(0, 0, 0, BAR_H, "Activate", Button.Style.PRIMARY, this::doActivate);
+        this.delete = new Button(0, 0, 0, BAR_H, "Delete", Button.Style.DANGER, this::doDelete);
+        this.export = new Button(0, 0, 0, HEAD_BTN_H, "Export", Button.Style.GHOST, this::doExport)
+                .tooltip("Copy this profile to the clipboard to share it");
+        this.importBtn = new Button(0, 0, 0, HEAD_BTN_H, "Import", Button.Style.GHOST, this::doImport)
+                .tooltip("Create a profile from the clipboard (name from the field above, if set)");
         this.list = new ProfileList();
         this.picks = new PickList();
     }
@@ -65,7 +70,7 @@ public class ProfilesTab implements TabPanel {
         this.y = y;
         this.w = w;
         this.h = h;
-        int bw1 = Button.widthFor("Neu") + 6, bw2 = Button.widthFor("Duplizieren"), bw3 = Button.widthFor("Umbenennen");
+        int bw1 = Button.widthFor("New") + 6, bw2 = Button.widthFor("Duplicate"), bw3 = Button.widthFor("Rename");
         int right = x + w;
         rename.setBounds(right - bw3, y, bw3, BAR_H);
         duplicate.setBounds(rename.x - 4 - bw2, y, bw2, BAR_H);
@@ -83,11 +88,58 @@ public class ProfilesTab implements TabPanel {
         detY = bodyY;
         detW = w - listW - 8;
         detH = bodyH;
-        int aw = Math.min(Button.widthFor("Änderungen verwerfen?"), Math.max(Button.widthFor("Aktivieren") + 6, (w - Math.max(130, w * 42 / 100) - 8) / 2 - 12));
-        int dw = Button.widthFor("Wirklich löschen?");
+        int aw = Math.min(Button.widthFor("Discard changes?"), Math.max(Button.widthFor("Activate") + 6, (w - Math.max(130, w * 42 / 100) - 8) / 2 - 12));
+        int dw = Button.widthFor("Really delete?");
         activate.setBounds(detX + detW - 8 - aw, detY + detH - 8 - BAR_H, aw, BAR_H);
         delete.setBounds(activate.x - 4 - dw, activate.y, dw, BAR_H);
         picks.setBounds(detX + 6, detY + 34, detW - 10, detH - 34 - BAR_H - 16);
+        int iw = Button.widthFor("Import"), ew = Button.widthFor("Export");
+        importBtn.setBounds(detX + detW - 6 - iw, detY + 6, iw, HEAD_BTN_H);
+        export.setBounds(importBtn.x - 4 - ew, detY + 6, ew, HEAD_BTN_H);
+    }
+
+    private void doExport() {
+        Info sel = find(selected);
+        if (sel == null) {
+            return;
+        }
+        net.minecraft.client.MinecraftClient.getInstance().keyboard
+                .setClipboard(ProfileStore.exportString(sel.name(), sel.selection()));
+        flash("“" + sel.name() + "” copied to the clipboard", Theme.SUCCESS);
+    }
+
+    private void doImport() {
+        ProfileStore.Shared shared;
+        try {
+            shared = ProfileStore.parseShared(net.minecraft.client.MinecraftClient.getInstance().keyboard.getClipboard());
+        } catch (IllegalArgumentException e) {
+            flash("The clipboard does not contain a KC Visuals profile", Theme.WARNING);
+            return;
+        }
+        String n;
+        if (!name.text().isBlank()) {
+            n = newName();
+            if (n == null) {
+                return;
+            }
+        } else {
+            n = uniqueName(shared.name() != null ? shared.name() : "Imported");
+        }
+        ProfileStore store = session.store();
+        String target = n;
+        runStore(() -> store.save(target, shared.selection()), "Imported “" + n + "”", "Import failed", () -> {
+            selected = target;
+            name.setText("");
+        });
+    }
+
+    private String uniqueName(String base) {
+        String n = base;
+        int i = 2;
+        while (exists(n)) {
+            n = base + " " + i++;
+        }
+        return n;
     }
 
     private void refresh() {
@@ -146,7 +198,7 @@ public class ProfilesTab implements TabPanel {
             return null;
         }
         if (exists(n)) {
-            flash("Ein Profil „" + n + "“ gibt es schon", Theme.DANGER);
+            flash("A profile “" + n + "” already exists", Theme.DANGER);
             return null;
         }
         return n;
@@ -158,7 +210,7 @@ public class ProfilesTab implements TabPanel {
             return;
         }
         ProfileStore store = session.store();
-        runStore(() -> store.save(n, Selection.empty()), "Profil „" + n + "“ angelegt", "Speichern fehlgeschlagen", () -> {
+        runStore(() -> store.save(n, Selection.empty()), "Profile “" + n + "” created", "Saving failed", () -> {
             selected = n;
             name.setText("");
         });
@@ -182,7 +234,7 @@ public class ProfilesTab implements TabPanel {
                 session.touch();
                 flash(okMessage, Theme.SUCCESS);
             } else if (cause instanceof IllegalArgumentException) {
-                flash("Ungültiger Name (nicht erlaubt: / \\ : * ? \" < > |)", Theme.DANGER);
+                flash("Invalid name (not allowed: / \\ : * ? \" < > |)", Theme.DANGER);
             } else {
                 KCVisuals.LOGGER.error("Profile operation failed", cause);
                 flash(failMessage, Theme.DANGER);
@@ -202,7 +254,7 @@ public class ProfilesTab implements TabPanel {
         // save (not file copy) so a profile that only exists implicitly can be duplicated too
         ProfileStore store = session.store();
         Selection sel = src.selection();
-        runStore(() -> store.save(n, sel), "Kopie „" + n + "“ erstellt", "Duplizieren fehlgeschlagen", () -> {
+        runStore(() -> store.save(n, sel), "Copy “" + n + "” created", "Duplicating failed", () -> {
             selected = n;
             name.setText("");
         });
@@ -244,7 +296,7 @@ public class ProfilesTab implements TabPanel {
             if (wasActive) {
                 store.setActive(newName);
             }
-        }, "Umbenannt in „" + n + "“", "Umbenennen fehlgeschlagen", () -> {
+        }, "Renamed to “" + n + "”", "Renaming failed", () -> {
             if (wasActive) {
                 session.setActiveProfileName(newName);
             }
@@ -259,7 +311,7 @@ public class ProfilesTab implements TabPanel {
             return;
         }
         if (src.name().equals(activeName())) {
-            flash("Das aktive Profil kann nicht gelöscht werden", Theme.WARNING);
+            flash("The active profile cannot be deleted", Theme.WARNING);
             return;
         }
         long now = Util.getMeasuringTimeMs();
@@ -270,7 +322,7 @@ public class ProfilesTab implements TabPanel {
         confirmDeleteUntil = 0;
         ProfileStore store = session.store();
         String victim = src.name();
-        runStore(() -> store.delete(victim), "Profil „" + victim + "“ gelöscht", "Löschen fehlgeschlagen",
+        runStore(() -> store.delete(victim), "Profile “" + victim + "” deleted", "Deleting failed",
                 () -> selected = activeName());
     }
 
@@ -303,14 +355,14 @@ public class ProfilesTab implements TabPanel {
         }
         Info sel = find(selected);
         boolean confirming = Util.getMeasuringTimeMs() < confirmDeleteUntil;
-        delete.label(confirming ? "Wirklich löschen?" : "Löschen");
+        delete.label(confirming ? "Really delete?" : "Delete");
         delete.style = confirming ? Button.Style.DANGER : Button.Style.SECONDARY;
         boolean isActive = sel != null && sel.name().equals(activeName());
         delete.enabled = sel != null && !isActive;
         activate.enabled = sel != null && session.index() != null && !session.isApplying() && !session.isSelectionUnknown();
         boolean confirmActivate = Util.getMeasuringTimeMs() < confirmActivateUntil;
-        activate.label(session.isApplying() ? "Wird angewendet…"
-                : confirmActivate ? "Änderungen verwerfen?" : (isActive ? "Neu anwenden" : "Aktivieren"));
+        activate.label(session.isApplying() ? "Applying…"
+                : confirmActivate ? "Discard changes?" : (isActive ? "Re-apply" : "Activate"));
         activate.style = confirmActivate ? Button.Style.DANGER : Button.Style.PRIMARY;
         duplicate.enabled = rename.enabled = sel != null;
 
@@ -323,19 +375,23 @@ public class ProfilesTab implements TabPanel {
         Draw.roundRect(ctx, detX, detY, detW, detH, 6, Theme.withAlpha(Theme.SURFACE, 0.55f));
         list.render(ctx, mx, my, delta);
 
+        export.enabled = sel != null;
+        importBtn.enabled = !storeBusy;
+        export.render(ctx, mx, my, delta);
+        importBtn.render(ctx, mx, my, delta);
         if (sel != null) {
             int hx = detX + 10, hy = detY + 9;
-            String title = Draw.ellipsize(sel.name(), detW - 70);
+            String title = Draw.ellipsize(sel.name(), Math.max(20, export.x - hx - 50));
             Draw.text(ctx, title, hx, hy, Theme.TEXT);
             if (isActive) {
                 int bx = hx + Draw.font().getWidth(title) + 8;
-                Draw.roundRect(ctx, bx - 1, hy - 3, Draw.font().getWidth("Aktiv") + 10, 14, 7, Theme.withAlpha(Theme.ACCENT, 0.3f));
-                Draw.text(ctx, "Aktiv", bx + 4, hy, 0xFFFFFFFF);
+                Draw.roundRect(ctx, bx - 1, hy - 3, Draw.font().getWidth("Active") + 10, 14, 7, Theme.withAlpha(Theme.ACCENT, 0.3f));
+                Draw.text(ctx, "Active", bx + 4, hy, 0xFFFFFFFF);
             }
             int n = sel.selection().picks().size();
-            String sub = n == 0 ? "Alles Vanilla" : (n == 1 ? "1 Kategorie angepasst" : n + " Kategorien angepasst");
+            String sub = n == 0 ? "All Vanilla" : (n == 1 ? "1 category customized" : n + " categories customized");
             if (sel.dropped() > 0) {
-                sub += " · " + sel.dropped() + " mit fehlendem Pack";
+                sub += " · " + sel.dropped() + " with missing pack";
             }
             Draw.text(ctx, Draw.ellipsize(sub, detW - 20), hx, hy + 12, sel.dropped() > 0 ? Theme.WARNING : Theme.TEXT_FAINT);
             Draw.hairline(ctx, detX + 8, detX + detW - 8, detY + 31, Theme.BORDER);
@@ -348,10 +404,10 @@ public class ProfilesTab implements TabPanel {
             Draw.text(ctx, Draw.ellipsize(message, detW - 16 - activate.w - delete.w),
                     detX + 10, activate.y + 6, messageColor);
         } else if (session.isSelectionUnknown()) {
-            Draw.text(ctx, Draw.ellipsize("Packs nicht eingelesen – im Packs-Tab neu einlesen", detW - 24 - activate.w - delete.w),
+            Draw.text(ctx, Draw.ellipsize("Packs not scanned – rescan in the Packs tab", detW - 24 - activate.w - delete.w),
                     detX + 10, activate.y + 6, Theme.DANGER);
         } else if (session.isDirty()) {
-            Draw.text(ctx, Draw.ellipsize("Ungespeicherte Änderungen im Packs-Tab", detW - 24 - activate.w - delete.w),
+            Draw.text(ctx, Draw.ellipsize("Unsaved changes in the Packs tab", detW - 24 - activate.w - delete.w),
                     detX + 10, activate.y + 6, Theme.TEXT_FAINT);
         }
     }
@@ -390,16 +446,16 @@ public class ProfilesTab implements TabPanel {
                 // avatar circle with the initial
                 int ax = rx + 6, ay = ry + 4;
                 Draw.roundRect(ctx, ax, ay, 16, 16, 8, act ? Theme.ACCENT : Theme.BORDER);
-                String initial = p.name().isEmpty() ? "?" : p.name().substring(0, 1).toUpperCase(Locale.GERMAN);
+                String initial = p.name().isEmpty() ? "?" : p.name().substring(0, 1).toUpperCase(Locale.ROOT);
                 Draw.textCentered(ctx, initial, ax + 8, ay + 4, 0xFFFFFFFF);
                 int tx = ax + 22;
                 int n = p.selection().picks().size();
-                String sub = n == 0 ? "Vanilla" : (n == 1 ? "1 Kategorie" : n + " Kategorien");
+                String sub = n == 0 ? "Vanilla" : (n == 1 ? "1 category" : n + " categories");
                 Draw.text(ctx, Draw.ellipsize(p.name(), rw - (tx - rx) - (act ? 40 : 8)), tx, ry + 3,
                         sel ? 0xFFFFFFFF : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, hv));
                 Draw.text(ctx, sub, tx, ry + 13, Theme.TEXT_FAINT);
                 if (act) {
-                    String a = "Aktiv";
+                    String a = "Active";
                     int aw = Draw.font().getWidth(a);
                     Draw.roundRect(ctx, rx + rw - aw - 14, ry + 6, aw + 8, 12, 6, Theme.withAlpha(Theme.SUCCESS, 0.25f));
                     Draw.text(ctx, a, rx + rw - aw - 10, ry + 8, Theme.SUCCESS);
@@ -452,7 +508,7 @@ public class ProfilesTab implements TabPanel {
         protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
             List<String[]> rows = rows();
             if (rows.isEmpty()) {
-                Draw.text(ctx, "Keine Kategorie angepasst – im Packs-Tab auswählen.", x + 4, top + 4, Theme.TEXT_FAINT);
+                Draw.text(ctx, "No category customized – choose one in the Packs tab.", x + 4, top + 4, Theme.TEXT_FAINT);
                 return;
             }
             int col = Math.min(w / 2, 100);
@@ -469,7 +525,7 @@ public class ProfilesTab implements TabPanel {
         if (name.mouseClicked(mx, my, button)) {
             return true;
         }
-        for (Button b : List.of(create, duplicate, rename, activate, delete)) {
+        for (Button b : List.of(create, duplicate, rename, activate, delete, export, importBtn)) {
             if (b.mouseClicked(mx, my, button)) {
                 return true;
             }

@@ -129,7 +129,7 @@ public class CategoryList extends ScrollPanel {
                 continue;
             }
             if (r.category() == null) {
-                Draw.text(ctx, r.group().toUpperCase(java.util.Locale.GERMAN), x + 6, ry + 6, Theme.TEXT_FAINT);
+                Draw.text(ctx, r.group().toUpperCase(java.util.Locale.ROOT), x + 6, ry + 6, Theme.TEXT_FAINT);
                 continue;
             }
             Category c = r.category();

@@ -26,6 +26,7 @@ public final class HudManager {
         add(new Keystrokes(), 1, 1, -6, -6, false);
         add(new ArmorTotemCounter(), 1, 0.5, -4, 0, false);
         add(new Coordinates(), 0, 0.5, 4, 0, false);
+        add(new ComboCounter(), 0.5, 0.5, 0, 34, false);
     }
 
     private void add(HudElement e, double ax, double ay, int ox, int oy, boolean on) {

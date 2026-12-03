@@ -38,7 +38,7 @@ public class HudEditorScreen extends Screen {
 
     /** @param kcParent the screen the KC menu was opened over; the menu is reopened with it on close. */
     public HudEditorScreen(Screen kcParent) {
-        super(Text.literal("HUD bearbeiten"));
+        super(Text.literal("Edit HUD"));
         this.kcParent = kcParent;
     }
 
@@ -46,8 +46,8 @@ public class HudEditorScreen extends Screen {
     protected void init() {
         buttons.clear();
         hud.prepare(true);
-        String reset = "Zurücksetzen";
-        String done = "Fertig";
+        String reset = "Reset";
+        String done = "Done";
         int rw = Button.widthFor(reset) + 8, gw = 96, dw = Button.widthFor(done) + 16;
         int total = rw + gw + dw + 8;
         toolbarW = total;
@@ -117,8 +117,8 @@ public class HudEditorScreen extends Screen {
                 Draw.text(ctx, n, r.x(), ty, Theme.ACCENT);
             }
         }
-        String hint = any ? "Ziehen: verschieben  |  Rechtsklick: zurücksetzen  |  Esc: fertig"
-                : "Keine Elemente aktiv. Aktiviere sie im HUD-Tab.";
+        String hint = any ? "Drag: move  |  Right-click: reset  |  Esc: done"
+                : "No elements active. Enable them in the HUD tab.";
         int pw = Math.max(toolbarW, Draw.font().getWidth(hint)) + 16;
         Draw.roundRect(ctx, (width - pw) / 2, height - 82, pw, 56, 8, Theme.withAlpha(Theme.PANEL, 0.92f));
         Draw.roundBorderPx(ctx, (width - pw) / 2, height - 82, pw, 56, 8, 1, Theme.BORDER);

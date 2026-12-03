@@ -144,7 +144,7 @@ public class PackGrid extends ScrollPanel {
             drawTile(ctx, t, tx, ty, g.cellW(), hv, sv, over);
         }
         if (tiles.size() == 1) {
-            String msg = query.isBlank() ? "Kein Pack enthält diese Kategorie" : "Keine Treffer für „" + query + "“";
+            String msg = query.isBlank() ? "No pack contains this category" : "No results for “" + query + "”";
             int ty = oy + g.cellH() + 14;
             Draw.textCentered(ctx, Draw.ellipsize(msg, w - 16), x + w / 2, ty, Theme.TEXT_FAINT);
         }
@@ -177,7 +177,7 @@ public class PackGrid extends ScrollPanel {
             drawView(ctx, t, PreviewCache.View.PLACED, tx + half / 2, cy, size, over);
             drawView(ctx, t, PreviewCache.View.ITEM, tx + half + half / 2, cy, size, over);
             ctx.fill(tx + half, by + 8, tx + half + 1, by + TILE - 8, Theme.withAlpha(Theme.BORDER, 0.8f));
-            caption(ctx, "Platziert", tx + half / 2, by + TILE - 9);
+            caption(ctx, "Placed", tx + half / 2, by + TILE - 9);
             caption(ctx, "Item", tx + half + half / 2, by + TILE - 9);
         } else {
             drawView(ctx, t, PreviewCache.View.ITEM, tx + tw / 2, by + TILE / 2, PREVIEW + Math.round(hv * 2), over);
@@ -200,7 +200,7 @@ public class PackGrid extends ScrollPanel {
 
     /**
      * One preview centred on (cx, cy) in a {@code size} box: the 3D render (turning while hovered), the 2D texture, a
-     * loading pulse, or the dimmed Vanilla image with a "3D"/"Modell" badge when the pack has no usable image.
+     * loading pulse, or the dimmed Vanilla image with a "3D"/"Model" badge when the pack has no usable image.
      */
     private void drawView(DrawContext ctx, Tile t, PreviewCache.View view, int cx, int cy, int size, boolean over) {
         PreviewCache previews = session.previews();
@@ -227,9 +227,9 @@ public class PackGrid extends ScrollPanel {
             Draw.roundRect(ctx, cx - size / 2 + 4, cy - size / 2 + 4, size - 8, size - 8, 4,
                     Theme.withAlpha(Theme.SURFACE_HOVER, 0.5f + 0.5f * pulse));
         } else if (view == PreviewCache.View.ITEM) {
-            // No usable texture: models only ("Modell") or a UV atlas of a 3D item model that could not be rendered
+            // No usable texture: models only ("Model") or a UV atlas of a 3D item model that could not be rendered
             // ("3D"). Show the Vanilla image dimmed with a badge instead.
-            String badge = previews.isModel3d(t.packId(), category) ? "3D" : "Modell";
+            String badge = previews.isModel3d(t.packId(), category) ? "3D" : "Model";
             PreviewCache.Preview v = previews.preview(PreviewCache.VANILLA, category);
             if (v != null) {
                 int[] fitted = fit(v.width(), v.height(), size);
