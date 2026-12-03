@@ -10,7 +10,7 @@
     "GameRendererProjectionMixin", "HeldItemRendererMixin", "InGameHudCrosshairMixin", "InGameHudPumpkinMixin",
     "InGameOverlayRendererMixin", "LightmapMixin", "LivingEntitySwingMixin", "ParticleManagerMixin",
     "SkyRenderingMixin", "TotemAnimationMixin", "WorldTimeMixin", "ClientPlayNetworkHandlerMixin",
-    "InGameHudSmoothHotbarMixin"
+    "InGameHudSmoothHotbarMixin", "InGameHudAttackIndicatorMixin"
   ],
   "injectors": {
     "defaultRequire": 1
