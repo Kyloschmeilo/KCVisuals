@@ -32,6 +32,17 @@ test {
     useJUnitPlatform()
 }
 
+// In-game screenshot run for visual modules: ./gradlew runClientGameTest (screenshots land in build/run/clientGameTest/screenshots).
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "kcvisuals-gametest"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+
 processResources {
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") {
