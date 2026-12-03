@@ -97,6 +97,12 @@ public class KCVisuals implements ClientModInitializer {
         MODULES.register(new com.kcvisuals.module.visual.Crosshair());
         MODULES.register(new com.kcvisuals.module.visual.AspectRatio());
         MODULES.register(new com.kcvisuals.module.visual.RenderTweaks());
+        MODULES.register(new com.kcvisuals.module.visual.EnchantGlint());
+        MODULES.register(new com.kcvisuals.module.visual.BlockOutline());
+        MODULES.register(new com.kcvisuals.module.visual.SmoothHotbar());
+        MODULES.register(new com.kcvisuals.module.visual.OldAnimations());
+        MODULES.register(new com.kcvisuals.module.visual.AttackCooldown());
+        MODULES.register(new com.kcvisuals.module.visual.CrystalLook());
     }
 
     /** Opens the menu on the next client tick (chat closes the current screen after a command runs). */
