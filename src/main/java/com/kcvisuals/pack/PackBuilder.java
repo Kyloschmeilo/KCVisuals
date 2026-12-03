@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import com.kcvisuals.render.glint.GlintTint;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -81,12 +82,23 @@ public final class PackBuilder {
     public static final String STAGING_DIR = ".kc-staging";
     public static final String TRASH_DIR = ".kc-old";
 
+    /** Builds without the Enchant Glint module ({@link GlintOptions#OFF}: the {@code glint} category is skipped). */
     public static BuildReport build(Selection sel, PackIndex index, CategoryRegistry reg, Path outDir) {
-        return build(sel, index, reg, outDir, PackSource::open, EntryWriter.FILES);
+        return build(sel, index, reg, outDir, PackSource::open, EntryWriter.FILES, GlintOptions.OFF);
+    }
+
+    /** The glint module state is passed in; the game uses {@link GlintOptions#current()}. */
+    public static BuildReport build(Selection sel, PackIndex index, CategoryRegistry reg, Path outDir, GlintOptions glint) {
+        return build(sel, index, reg, outDir, PackSource::open, EntryWriter.FILES, glint);
     }
 
     static BuildReport build(Selection sel, PackIndex index, CategoryRegistry reg, Path outDir, PackScanner.PackOpener opener,
             EntryWriter writer) {
+        return build(sel, index, reg, outDir, opener, writer, GlintOptions.OFF);
+    }
+
+    static BuildReport build(Selection sel, PackIndex index, CategoryRegistry reg, Path outDir, PackScanner.PackOpener opener,
+            EntryWriter writer, GlintOptions glint) {
         Path parent = outDir.toAbsolutePath().getParent();
         Path staging = parent.resolve(STAGING_DIR);
         Path trash = parent.resolve(TRASH_DIR);
@@ -98,11 +110,16 @@ public final class PackBuilder {
             Files.createDirectories(outDir);
             recoverInterruptedSwap(outDir.resolve("assets"), trash);
             deleteRecursively(staging);
-            Map<String, Planned> plan = plan(sel, index, reg, opener, open, missing, skipped);
+            Map<String, Planned> plan = plan(sel, index, reg, opener, open, missing, skipped, glint.enabled());
+            Category glintCat = reg.get(Category.GLINT_ID);
             for (Planned p : plan.values()) {
-                if (copy(open.get(p.packId()), p, staging, writer, skipped)) {
+                boolean recolor = glint.recolors() && glintCat != null && isGlintPng(glintCat, p.outPath());
+                if (copy(open.get(p.packId()), p, staging, writer, skipped, recolor ? glint.rgb() : -1)) {
                     written++;
                 }
+            }
+            if (glint.recolors() && glintCat != null) {
+                written += addVanillaGlint(glintCat, glint, plan.keySet(), staging, writer);
             }
             closeAll(open);
             writeMcmeta(staging);
@@ -142,13 +159,14 @@ public final class PackBuilder {
      * closure files the first category in registry order wins.
      */
     private static Map<String, Planned> plan(Selection sel, PackIndex index, CategoryRegistry reg,
-            PackScanner.PackOpener opener, Map<String, PackSource> open, List<String> missing, List<String> skipped) {
+            PackScanner.PackOpener opener, Map<String, PackSource> open, List<String> missing, List<String> skipped,
+            boolean glintEnabled) {
         Map<String, Planned> explicit = new LinkedHashMap<>();
         Map<String, Planned> closure = new LinkedHashMap<>();
         Map<String, Map<String, String>> outputIndexes = new HashMap<>();
         for (Category cat : reg.all()) {
             String packId = sel.packFor(cat.id());
-            if (packId == null) {
+            if (packId == null || (!glintEnabled && cat.id().equals(Category.GLINT_ID))) {
                 continue;
             }
             PackSource src = openPack(packId, index, opener, open, missing);
@@ -301,8 +319,8 @@ public final class PackBuilder {
      * Returns false if the entry was left out. Read errors of the source (corrupt zip entry, locked file) skip just
      * that entry and are recorded in {@code skipped}; write errors into staging fail the whole build.
      */
-    private static boolean copy(PackSource src, Planned p, Path staging, EntryWriter writer, List<String> skipped)
-            throws IOException {
+    private static boolean copy(PackSource src, Planned p, Path staging, EntryWriter writer, List<String> skipped,
+            int glintRgb) throws IOException {
         Path root = staging.toAbsolutePath().normalize();
         Path target = root.resolve(p.outPath()).normalize();
         if (!PackPath.isSafeOutput(p.outPath()) || !target.startsWith(root) || target.equals(root)) {
@@ -332,8 +350,56 @@ public final class PackBuilder {
                 return false;
             }
         }
+        if (glintRgb >= 0) {
+            byte[] tinted = GlintTint.recolorPng(data, glintRgb);
+            if (tinted == null) {
+                LOG.log(System.Logger.Level.WARNING, "Glint texture " + p.rawEntry() + " in " + p.packId()
+                        + " is not a readable PNG; copied without recolouring");
+            } else {
+                data = tinted;
+            }
+        }
         writer.write(target, data);
         return true;
+    }
+
+    /** True for the glint category's png files (their {@code .mcmeta} siblings are copied unchanged). */
+    private static boolean isGlintPng(Category glintCat, String outPath) {
+        return outPath.startsWith(PackPath.MC_ASSETS) && outPath.endsWith(".png")
+                && glintCat.matches(outPath.substring(PackPath.MC_ASSETS.length()));
+    }
+
+    /**
+     * Glint textures the chosen pack does not provide (or all of them for Vanilla) are read from the game, recoloured
+     * and written, together with their {@code .mcmeta}, so a recolour always covers items and armor alike.
+     */
+    private static int addVanillaGlint(Category glintCat, GlintOptions glint, java.util.Set<String> planned, Path staging,
+            EntryWriter writer) throws IOException {
+        int written = 0;
+        Path root = staging.toAbsolutePath().normalize();
+        for (String pattern : glintCat.paths()) {
+            if (!pattern.endsWith(".png*")) {
+                continue;
+            }
+            String rel = pattern.substring(0, pattern.length() - 1);
+            String out = PackPath.MC_ASSETS + rel;
+            if (planned.contains(out)) {
+                continue;
+            }
+            byte[] png = glint.vanilla().apply(rel);
+            byte[] tinted = png == null ? null : GlintTint.recolorPng(png, glint.rgb());
+            if (tinted == null) {
+                continue;
+            }
+            writer.write(root.resolve(out), tinted);
+            written++;
+            byte[] meta = glint.vanilla().apply(rel + ".mcmeta");
+            if (meta != null && !planned.contains(out + ".mcmeta")) {
+                writer.write(root.resolve(out + ".mcmeta"), meta);
+                written++;
+            }
+        }
+        return written;
     }
 
     /** Reads at most {@link #MAX_ENTRY_BYTES}; returns null if the stream is longer. */

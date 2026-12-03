@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class CategoryRegistryTest {
     static final List<String> REQUIRED = List.of(
             "swords", "axes", "mace", "bow", "crossbow", "trident", "arrows", "armor_netherite", "armor_diamond",
-            "armor_layers", "elytra", "shield", "end_crystal", "obsidian", "respawn_anchor", "glowstone", "totem",
+            "armor_layers", "glint", "elytra", "shield", "end_crystal", "obsidian", "respawn_anchor", "glowstone", "totem",
             "ender_pearl", "golden_apple", "wind_charge", "potions", "splash_particles", "cobweb", "water_lava",
             "fire", "explosion_particles", "crit_particles", "hotbar", "hud_icons", "crosshair", "inventory_gui", "sky");
 

@@ -81,7 +81,7 @@
       ]
     },
     {
-      "id": "armor_layers", "group": "Armor", "displayName": "Other Armor & Glint",
+      "id": "armor_layers", "group": "Armor", "displayName": "Other Armor",
       "previewPath": "textures/item/iron_chestplate.png",
       "paths": [
         "textures/item/iron_helmet*", "textures/item/iron_chestplate*", "textures/item/iron_leggings*", "textures/item/iron_boots*",
@@ -105,8 +105,14 @@
         "textures/entity/equipment/humanoid_leggings/leather*", "textures/entity/equipment/humanoid_leggings/copper.png*",
         "textures/models/armor/iron_layer_*", "textures/models/armor/gold_layer_*", "textures/models/armor/chainmail_layer_*",
         "textures/models/armor/leather_layer_*", "textures/models/armor/turtle_layer_*", "textures/models/armor/copper_layer_*",
-        "equipment/iron.json", "equipment/gold.json", "equipment/chainmail.json", "equipment/leather.json", "equipment/turtle_scute.json", "equipment/copper.json",
-        "textures/misc/enchanted_glint_armor.png*"
+        "equipment/iron.json", "equipment/gold.json", "equipment/chainmail.json", "equipment/leather.json", "equipment/turtle_scute.json", "equipment/copper.json"
+      ]
+    },
+    {
+      "id": "glint", "group": "Armor", "displayName": "Glint", "hidden": true,
+      "previewPath": "textures/misc/enchanted_glint_item.png",
+      "paths": [
+        "textures/misc/enchanted_glint_item.png*", "textures/misc/enchanted_glint_armor.png*", "textures/misc/enchanted_glint_entity.png*"
       ]
     },
     {

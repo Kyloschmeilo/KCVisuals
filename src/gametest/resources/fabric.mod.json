@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "kcvisuals-gametest",
+  "version": "1.0.0",
+  "name": "KC Visuals Gametest",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.kcvisuals.gametest.Round2ScreenshotTest"]
+  },
+  "depends": { "kcvisuals": "*" }
+}
