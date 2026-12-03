@@ -56,9 +56,11 @@ public final class ProfileStore {
     public LoadResult load(String name, PackIndex idx) {
         Path file = file(name);
         Map<String, String> picks = new LinkedHashMap<>();
+        boolean glintMigrated = true;
         if (Files.isRegularFile(file)) {
             try {
                 JsonElement root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
+                glintMigrated = root.getAsJsonObject().has(GLINT_MIGRATED);
                 JsonObject p = root.getAsJsonObject().getAsJsonObject("picks");
                 if (p != null) {
                     for (Map.Entry<String, JsonElement> e : p.entrySet()) {
@@ -79,13 +81,28 @@ public final class ProfileStore {
                 dropped.add(e.getKey());
             }
         }
-        return new LoadResult(Selection.of(kept), dropped);
+        Selection sel = Selection.of(kept);
+        // A stored glint pick, even one whose pack is gone, counts as a decision; only then is nothing migrated.
+        return new LoadResult(glintMigrated || picks.containsKey(Category.GLINT_ID) ? sel : migrateGlint(sel), dropped);
+    }
+
+    /** Marker written by {@link #save} and {@link #exportString}: the picks already know about the glint category. */
+    private static final String GLINT_MIGRATED = "glintMigrated";
+
+    /**
+     * Profiles from before the glint category existed took their glint from the {@code armor_layers} pack: that pack
+     * becomes the {@code glint} pick, so nobody silently loses their glint. An existing glint pick is never replaced.
+     */
+    static Selection migrateGlint(Selection sel) {
+        String armor = sel.packFor("armor_layers");
+        return armor != null && sel.packFor(Category.GLINT_ID) == null ? sel.with(Category.GLINT_ID, armor) : sel;
     }
 
     public void save(String name, Selection selection) {
         Path file = file(name);
         JsonObject root = new JsonObject();
         root.addProperty("version", 1);
+        root.addProperty(GLINT_MIGRATED, true);
         JsonObject p = new JsonObject();
         selection.picks().forEach(p::addProperty);
         root.add("picks", p);
@@ -114,6 +131,7 @@ public final class ProfileStore {
         JsonObject root = new JsonObject();
         root.addProperty("kind", SHARE_KIND);
         root.addProperty("version", 1);
+        root.addProperty(GLINT_MIGRATED, true);
         root.addProperty("name", name);
         JsonObject p = new JsonObject();
         selection.picks().forEach(p::addProperty);
@@ -154,7 +172,8 @@ public final class ProfileStore {
         if (n != null && n.isJsonPrimitive() && n.getAsJsonPrimitive().isString()) {
             name = cleanName(n.getAsString());
         }
-        return new Shared(name, Selection.of(picks));
+        Selection shared = Selection.of(picks);
+        return new Shared(name, root.has(GLINT_MIGRATED) || picks.containsKey(Category.GLINT_ID) ? shared : migrateGlint(shared));
     }
 
     /** Removes characters not allowed in profile names; null if nothing valid remains. */

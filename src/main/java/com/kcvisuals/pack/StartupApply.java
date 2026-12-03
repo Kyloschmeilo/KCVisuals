@@ -25,6 +25,7 @@ public final class StartupApply {
         KCPaths paths = KCVisuals.pathsOrDefault();
         boolean packEnabled = mc.getResourcePackManager().getEnabledIds().contains(GeneratedPackProvider.PACK_ID);
         CompletableFuture.supplyAsync(() -> {
+            GlintOptions glintNow = GlintOptions.current();
             ProfileStore store = new ProfileStore(paths.profiles());
             String name = store.active();
             CategoryRegistry reg = PackApplier.registry();
@@ -34,11 +35,11 @@ public final class StartupApply {
                 KCVisuals.LOGGER.warn("Profile '{}': dropped categories with missing packs: {}", name, r.droppedCategories());
             }
             boolean upToDate = packEnabled && PackStamp.matches(paths.generatedPack(),
-                    PackStamp.compute(r.selection(), index, KCVisuals.version()));
-            return new Object[] {name, r.selection(), upToDate};
+                    PackStamp.compute(r.selection(), index, KCVisuals.version() + "|" + glintNow.stampSalt()));
+            return new Object[] {name, r.selection(), upToDate, glintNow.recolors()};
         }).thenCompose(o -> {
             Selection sel = (Selection) o[1];
-            if (sel.isEmpty()) {
+            if (sel.isEmpty() && !(boolean) o[3] && (!packEnabled || (boolean) o[2])) {
                 KCVisuals.LOGGER.info("Active profile '{}' is empty, nothing to apply at startup", o[0]);
                 return CompletableFuture.completedFuture(null);
             }

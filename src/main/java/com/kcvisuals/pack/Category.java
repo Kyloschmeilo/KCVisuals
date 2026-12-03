@@ -5,8 +5,12 @@ import java.util.List;
 /**
  * One composable texture category. Paths are relative to {@code assets/minecraft/}; a trailing {@code *} makes a
  * pattern a prefix glob (so {@code textures/item/mace*} also covers the {@code .png.mcmeta} sibling).
+ * Hidden categories are scanned and built like any other but not listed in the Packs tab.
  */
-public record Category(String id, String group, String displayName, String previewPath, List<String> paths) {
+public record Category(String id, String group, String displayName, String previewPath, boolean hidden, List<String> paths) {
+    /** The hidden category the Enchant Glint module fills; it never shows in the Packs tab. */
+    public static final String GLINT_ID = "glint";
+
     public Category {
         paths = List.copyOf(paths);
     }
