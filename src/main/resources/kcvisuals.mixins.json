@@ -9,7 +9,7 @@
     "AtmosphericFogModifierMixin", "ClientWorldParticlesMixin", "FogRendererMixin", "GameRendererHurtCamMixin",
     "GameRendererProjectionMixin", "HeldItemRendererMixin", "InGameHudCrosshairMixin", "InGameHudPumpkinMixin",
     "InGameOverlayRendererMixin", "LightmapMixin", "LivingEntitySwingMixin", "ParticleManagerMixin",
-    "SkyRenderingMixin", "TotemAnimationMixin", "WorldTimeMixin", "ClientPlayNetworkHandlerMixin"
+    "SkyRenderingMixin", "TotemAnimationMixin", "WorldTimeMixin", "ClientPlayNetworkHandlerMixin", "InGameHudAttackIndicatorMixin"
   ],
   "injectors": {
     "defaultRequire": 1
