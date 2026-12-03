@@ -56,9 +56,10 @@ public final class PackApplier {
         return CompletableFuture.supplyAsync(() -> {
                     CategoryRegistry reg = registry();
                     PackIndex index = PackScanner.scan(paths.packs(), reg, paths.index());
-                    PackBuilder.BuildReport report = PackBuilder.build(selection, index, reg, paths.generatedPack());
+                    GlintOptions glint = GlintOptions.current();
+                    PackBuilder.BuildReport report = PackBuilder.build(selection, index, reg, paths.generatedPack(), glint);
                     try {
-                        PackStamp.write(paths.generatedPack(), PackStamp.compute(selection, index, KCVisuals.version()));
+                        PackStamp.write(paths.generatedPack(), PackStamp.compute(selection, index, KCVisuals.version() + "|" + glint.stampSalt()));
                     } catch (java.io.IOException e) {
                         KCVisuals.LOGGER.warn("Could not write pack stamp", e);
                     }

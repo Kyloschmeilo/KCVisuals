@@ -51,6 +51,7 @@ public final class CategoryRegistry {
                         o.get("group").getAsString(),
                         o.get("displayName").getAsString(),
                         o.get("previewPath").getAsString(),
+                        o.has("hidden") && o.get("hidden").getAsBoolean(),
                         paths));
             }
             return new CategoryRegistry(list);

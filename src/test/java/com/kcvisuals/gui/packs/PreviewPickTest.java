@@ -13,9 +13,9 @@ import org.junit.jupiter.api.Test;
 
 class PreviewPickTest {
     static final Category CRYSTAL = new Category("end_crystal", "Crystal PvP", "Endkristall",
-            "textures/item/end_crystal.png", List.of("textures/item/end_crystal*", "textures/entity/end_crystal/*"));
+            "textures/item/end_crystal.png", false, List.of("textures/item/end_crystal*", "textures/entity/end_crystal/*"));
     static final Category SWORDS = new Category("swords", "Waffen", "Schwerter", "textures/item/diamond_sword.png",
-            List.of("textures/item/diamond_sword*", "textures/item/iron_sword*"));
+            false, List.of("textures/item/diamond_sword*", "textures/item/iron_sword*"));
 
     @Test
     void exactPreviewPathWinsCaseInsensitively() {
@@ -207,11 +207,11 @@ class PreviewPickTest {
     void previewItemFromPreviewPath() {
         assertEquals("end_crystal", PreviewPick.previewItem(CRYSTAL));
         assertEquals("diamond_sword", PreviewPick.previewItem(SWORDS));
-        assertEquals("obsidian", PreviewPick.previewItem(new Category("o", "g", "O", "textures/block/obsidian.png", List.of())));
-        assertEquals("crossbow", PreviewPick.previewItem(new Category("c", "g", "C", "textures/item/crossbow_standby.png", List.of())));
-        assertEquals("respawn_anchor", PreviewPick.previewItem(new Category("r", "g", "R", "textures/block/respawn_anchor_top.png", List.of())));
-        assertNull(PreviewPick.previewItem(new Category("h", "g", "H", "textures/gui/sprites/hud/hotbar.png", List.of())));
-        assertNull(PreviewPick.previewItem(new Category("p", "g", "P", "textures/particle/splash_0.png", List.of())));
+        assertEquals("obsidian", PreviewPick.previewItem(new Category("o", "g", "O", "textures/block/obsidian.png", false, List.of())));
+        assertEquals("crossbow", PreviewPick.previewItem(new Category("c", "g", "C", "textures/item/crossbow_standby.png", false, List.of())));
+        assertEquals("respawn_anchor", PreviewPick.previewItem(new Category("r", "g", "R", "textures/block/respawn_anchor_top.png", false, List.of())));
+        assertNull(PreviewPick.previewItem(new Category("h", "g", "H", "textures/gui/sprites/hud/hotbar.png", false, List.of())));
+        assertNull(PreviewPick.previewItem(new Category("p", "g", "P", "textures/particle/splash_0.png", false, List.of())));
     }
 
     @Test
@@ -227,7 +227,7 @@ class PreviewPickTest {
 
     @Test
     void representativeItemFromPackUsedWhenPreviewItemMissing() {
-        Category swords = new Category("swords", "Waffen", "Schwerter", "textures/item/diamond_sword.png", List.of(
+        Category swords = new Category("swords", "Waffen", "Schwerter", "textures/item/diamond_sword.png", false, List.of(
                 "textures/item/diamond_sword*", "textures/item/netherite_sword*", "textures/item/gold_sword*",
                 "models/item/netherite_sword*", "models/item/golden_sword*", "items/netherite_sword*", "items/diamond_sword*"));
         // SMP Essentials: only an item definition for another category member (plus files of other categories)

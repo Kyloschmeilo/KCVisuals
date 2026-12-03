@@ -38,6 +38,11 @@ public class CategoryList extends ScrollPanel {
         rebuild();
     }
 
+    /** The categories shown in the list: hidden ones (such as the glint category) belong to a module instead. */
+    private List<Category> visible() {
+        return session.registry().all().stream().filter(c -> !c.hidden()).toList();
+    }
+
     public Category selected() {
         return selected;
     }
@@ -56,7 +61,7 @@ public class CategoryList extends ScrollPanel {
 
     /** Moves the selection by {@code delta} categories (keyboard navigation). */
     public void move(int delta) {
-        List<Category> cats = session.registry().all();
+        List<Category> cats = visible();
         int i = Math.max(0, cats.indexOf(selected));
         select(cats.get(Math.floorMod(i + delta, cats.size())));
     }
@@ -64,7 +69,7 @@ public class CategoryList extends ScrollPanel {
     private void rebuild() {
         rows.clear();
         Map<String, List<Category>> groups = new LinkedHashMap<>();
-        for (Category c : session.registry().all()) {
+        for (Category c : visible()) {
             groups.computeIfAbsent(c.group(), g -> new ArrayList<>()).add(c);
         }
         int cy = 2;
@@ -82,8 +87,8 @@ public class CategoryList extends ScrollPanel {
             }
         }
         height = cy + 2;
-        if (selected == null && !session.registry().all().isEmpty()) {
-            selected = session.registry().all().get(0);
+        if (selected == null && !visible().isEmpty()) {
+            selected = visible().get(0);
         }
         PackIndex idx = session.index();
         Map<String, Integer> m = new HashMap<>();
