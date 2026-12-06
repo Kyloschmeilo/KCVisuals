@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Camera.class)
 public abstract class CameraProjectionMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void kcvisuals$stretchWorld(CameraRenderState cameraState, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void kcvisuals$stretchWorld(CameraRenderState cameraState, float partialTicks, CallbackInfo ci) {
         float f = AspectRatio.factor();
         if (f != 1f) {
             cameraState.projectionMatrix.scaleLocal(f, 1f, 1f);

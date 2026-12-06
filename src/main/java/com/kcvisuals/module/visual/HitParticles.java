@@ -127,7 +127,7 @@ public class HitParticles extends Module implements WorldRender.Renderer {
             int col = Shapes.alpha(c, fade);
             m.pushPose();
             m.translate(x, y, z);
-            m.rotate(f.mc.gameRenderer.mainCamera().rotation());
+            m.mulPose(f.mc.gameRenderer.mainCamera().rotation());
             m.scale(size, -size, size);
             Matrix4f pose = m.last().pose();
             int light = LightCoordsUtil.FULL_BRIGHT;

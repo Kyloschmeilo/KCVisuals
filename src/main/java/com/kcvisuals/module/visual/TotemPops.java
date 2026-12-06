@@ -157,7 +157,7 @@ public class TotemPops extends Module implements WorldRender.Renderer, WorldRend
             float scale = 0.028f * pop;
             m.pushPose();
             m.translate(x, y, z);
-            m.rotate(f.mc.gameRenderer.mainCamera().rotation());
+            m.mulPose(f.mc.gameRenderer.mainCamera().rotation());
             m.scale(scale, -scale, scale);
             String s = label[i];
             float w = tr.width(s);

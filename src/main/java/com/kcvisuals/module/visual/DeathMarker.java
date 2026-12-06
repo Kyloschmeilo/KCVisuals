@@ -100,7 +100,7 @@ public class DeathMarker extends Module implements WorldRender.Renderer, WorldRe
             PoseStack m = f.matrices;
             m.pushPose();
             m.translate(x, y + 2.2f, z);
-            m.rotate(f.mc.gameRenderer.mainCamera().rotation());
+            m.mulPose(f.mc.gameRenderer.mainCamera().rotation());
             m.scale(scale, -scale, scale);
             Font tr = f.mc.font;
             float w = tr.width(text);

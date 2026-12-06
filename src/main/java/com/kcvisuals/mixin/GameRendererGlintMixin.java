@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererGlintMixin {
-    @ModifyArg(method = "render()V",
+    @ModifyArg(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
+                    target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJLnet/minecraft/client/DeltaTracker;ILnet/minecraft/world/phys/Vec3;Z)V"),
             index = 2)
     private double kcvisuals$glintStrength(double glintStrength) {
         return EnchantGlint.active() ? glintStrength * EnchantGlint.instance().strength.get() : glintStrength;

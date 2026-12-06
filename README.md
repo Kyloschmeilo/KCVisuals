@@ -1,10 +1,10 @@
 # KC Visuals
 
-KC Visuals ist eine private, rein clientseitige Fabric-Mod für Minecraft 26.3 (dieser Branch; die 1.21.11-Fassung liegt auf `main`). Sie setzt aus bis zu 82 PvP-Resource-Packs ein eigenes Pack zusammen (pro Kategorie ein Pack deiner Wahl, z. B. Schwerter von Pack A, Totem von Pack B, Endkristall von Pack C), bringt dazu eine Reihe optischer Module und ein verschiebbares HUD mit.
+KC Visuals ist eine private, rein clientseitige Fabric-Mod für Minecraft 26.2 (dieser Branch; die 1.21.11-Fassung liegt auf `main`). Sie setzt aus bis zu 82 PvP-Resource-Packs ein eigenes Pack zusammen (pro Kategorie ein Pack deiner Wahl, z. B. Schwerter von Pack A, Totem von Pack B, Endkristall von Pack C), bringt dazu eine Reihe optischer Module und ein verschiebbares HUD mit.
 
 ## Installation
 
-1. Fabric Loader 0.20.1 oder neuer sowie Fabric API 0.167.0+26.3 installieren (Java 25). Mod Menu ist optional.
+1. Fabric Loader 0.20.1 oder neuer sowie Fabric API 0.161.1+26.2 installieren (Java 25). Mod Menu ist optional.
 2. `kcvisuals-1.0.0.jar` in den Ordner `.minecraft\mods` legen.
 3. Packs bereitstellen, auf einem der beiden Wege:
    - `install-packs.ps1` ausführen: kopiert alle Zips aus `packs\local` und `packs\modrinth` nach `.minecraft\kcvisuals\packs`. Mit `-Target <Ordner>` lässt sich ein anderer `.minecraft`-Ordner angeben. Falls PowerShell Skripte sperrt: `powershell -ExecutionPolicy Bypass -File install-packs.ps1`.

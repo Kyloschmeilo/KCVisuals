@@ -232,7 +232,7 @@ final class ModelPreviews {
         }
         try {
             Identifier id = Identifier.fromNamespaceAndPath(outPath.substring("assets/".length(), slash), outPath.substring(slash + 1));
-            IoSupplier<InputStream> in = Minecraft.getInstance().getVanillaPackResources().fullResources()
+            IoSupplier<InputStream> in = Minecraft.getInstance().getVanillaPackResources()
                     .getResource(PackType.CLIENT_RESOURCES, id);
             if (in == null) {
                 return null;

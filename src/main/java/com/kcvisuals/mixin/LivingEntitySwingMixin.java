@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntitySwingMixin {
-    @Inject(method = "getModifiedSwingDuration", at = @At("RETURN"), cancellable = true)
-    private void kcvisuals$swingDuration(net.minecraft.world.item.component.SwingAnimation animation, CallbackInfoReturnable<Integer> cir) {
+    @Inject(method = "getCurrentSwingDuration", at = @At("RETURN"), cancellable = true)
+    private void kcvisuals$swingDuration(CallbackInfoReturnable<Integer> cir) {
         if (CustomHand.active() && (Object) this == Minecraft.getInstance().player) {
             cir.setReturnValue(CustomHand.instance().swingDuration(cir.getReturnValueI()));
         }

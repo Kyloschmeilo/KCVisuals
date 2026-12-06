@@ -341,7 +341,7 @@ public final class PreviewCache {
 
     private Raw readRaw(String packId, Category c) throws IOException {
         if (VANILLA.equals(packId)) {
-            IoSupplier<InputStream> in = Minecraft.getInstance().getVanillaPackResources().fullResources()
+            IoSupplier<InputStream> in = Minecraft.getInstance().getVanillaPackResources()
                     .getResource(PackType.CLIENT_RESOURCES, Identifier.withDefaultNamespace(c.previewPath()));
             if (in == null) {
                 return null;

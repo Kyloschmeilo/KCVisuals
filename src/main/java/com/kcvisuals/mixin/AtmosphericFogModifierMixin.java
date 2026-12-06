@@ -21,11 +21,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AtmosphericFogModifierMixin {
     @Inject(method = "getBaseColor", at = @At("RETURN"), cancellable = true)
     private void kcvisuals$horizon(ClientLevel world, Camera camera, int viewDistance, float tickProgress,
-            CallbackInfoReturnable<org.joml.Vector3fc> cir) {
+            CallbackInfoReturnable<Integer> cir) {
         CustomSky sky = CustomSky.instance();
         if (sky != null && sky.enabled() && world.dimensionType().skybox() == DimensionType.Skybox.OVERWORLD) {
-            int c = sky.horizon.get();
-            cir.setReturnValue(new org.joml.Vector3f(((c >> 16) & 0xFF) / 255f, ((c >> 8) & 0xFF) / 255f, (c & 0xFF) / 255f));
+            cir.setReturnValue(sky.horizon.get() | 0xFF000000);
         }
     }
 

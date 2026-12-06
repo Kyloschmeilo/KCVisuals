@@ -1,7 +1,7 @@
 package com.kcvisuals.mixin;
 
 import com.kcvisuals.module.visual.Crosshair;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class InGameHudCrosshairMixin {
     @Redirect(method = "extractCrosshair",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
                     ordinal = 0))
     private void kcvisuals$crosshair(GuiGraphicsExtractor ctx, RenderPipeline pipeline, Identifier texture, int x, int y, int w, int h) {
         if (Crosshair.active()) {

@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererProjectionMixin {
-    @ModifyArg(method = "render3dHud",
+    @ModifyArg(method = "renderLevel",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/Projection;setupPerspective(FFFFF)V"),
             index = 3)
     private float kcvisuals$stretchHand(float width) {

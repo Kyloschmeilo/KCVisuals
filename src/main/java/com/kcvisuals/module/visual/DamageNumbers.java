@@ -134,7 +134,7 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
      * refreshed every {@link #LOS_INTERVAL} ticks per entity (staggered by id).
      */
     private boolean isVisible(Minecraft mc, LivingEntity e, int id, Frustum fr, EntityRenderDispatcher erm, Vec3 cam) {
-        if (fr == null || e.isInvisibleTo(mc.player) || !erm.shouldRender(e, fr, cam.x, cam.y, cam.z, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))) {
+        if (fr == null || e.isInvisibleTo(mc.player) || !erm.shouldRender(e, fr, cam.x, cam.y, cam.z)) {
             return false;
         }
         boolean sees;
@@ -171,7 +171,7 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
             float scale = base * HitMath.pop(t);
             m.pushPose();
             m.translate(x, y, z);
-            m.rotate(f.mc.gameRenderer.mainCamera().rotation());
+            m.mulPose(f.mc.gameRenderer.mainCamera().rotation());
             m.scale(scale, -scale, scale);
             Matrix4f pose = m.last().pose();
             String s = text[i];

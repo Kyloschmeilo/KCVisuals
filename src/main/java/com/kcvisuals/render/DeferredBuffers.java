@@ -132,12 +132,6 @@ public final class DeferredBuffers {
         }
 
         @Override
-        public VertexConsumer setUv3(float u, float v) {
-            op(UV3, u, v, 0f);
-            return this;
-        }
-
-        @Override
         public VertexConsumer setNormal(float x, float y, float z) {
             op(NORMAL, x, y, z);
             return this;
@@ -161,7 +155,6 @@ public final class DeferredBuffers {
                         case UV -> out.setUv(a, b);
                         case UV1 -> out.setUv1(Float.floatToRawIntBits(a), Float.floatToRawIntBits(b));
                         case UV2 -> out.setUv2(Float.floatToRawIntBits(a), Float.floatToRawIntBits(b));
-                        case UV3 -> out.setUv3(a, b);
                         case NORMAL -> out.setNormal(a, b, c);
                         case LINE_WIDTH -> out.setLineWidth(a);
                         default -> throw new IllegalStateException("op " + op);

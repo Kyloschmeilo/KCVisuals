@@ -11,7 +11,7 @@ Client-side Fabric mod that composes your own resource pack from PvP packs, cate
 
 Build your own PvP resource pack out of many: pick **one pack per category** (swords from pack A, totem from pack B, end crystal from pack C) and KC Visuals merges them into a single pack. On top of that you get a set of cosmetic visual modules and a freely movable HUD.
 
-Purely client-side. Fabric, Minecraft 26.3.
+Purely client-side. Fabric, Minecraft 26.2.
 
 ## Features
 
@@ -50,7 +50,7 @@ Put your resource pack zips (or folders) into `.minecraft/kcvisuals/packs`, then
 
 - Fabric Loader 0.20.1+
 - [Fabric API](https://modrinth.com/mod/fabric-api)
-- Minecraft 26.3, Java 25
+- Minecraft 26.2, Java 25
 - [Mod Menu](https://modrinth.com/mod/modmenu) (optional)
 
 ## Notes

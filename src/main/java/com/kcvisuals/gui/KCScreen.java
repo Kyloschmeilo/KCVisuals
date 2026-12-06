@@ -229,7 +229,7 @@ public class KCScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent input) {
         TabPanel p = panels.get(active);
-        if (p != null && p.keyPressed(input.key(), input.keycode(), input.modifiers())) {
+        if (p != null && p.keyPressed(input.key(), input.scancode(), input.modifiers())) {
             return true;
         }
         return super.keyPressed(input);

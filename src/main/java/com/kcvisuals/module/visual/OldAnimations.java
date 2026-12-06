@@ -59,9 +59,9 @@ public class OldAnimations extends Module {
     public void applyPose(AbstractClientPlayer player, InteractionHand hand, ItemStack item, int side, PoseStack matrices) {
         if (hand == InteractionHand.MAIN_HAND && blockPoseActive(player) && isSword(item)) {
             matrices.translate(side * OldPose.BLOCK_TX, OldPose.BLOCK_TY, OldPose.BLOCK_TZ);
-            matrices.rotate(Axis.XP.rotationDegrees(OldPose.BLOCK_ROT_X));
-            matrices.rotate(Axis.YP.rotationDegrees(side * OldPose.BLOCK_ROT_Y));
-            matrices.rotate(Axis.ZP.rotationDegrees(side * OldPose.BLOCK_ROT_Z));
+            matrices.mulPose(Axis.XP.rotationDegrees(OldPose.BLOCK_ROT_X));
+            matrices.mulPose(Axis.YP.rotationDegrees(side * OldPose.BLOCK_ROT_Y));
+            matrices.mulPose(Axis.ZP.rotationDegrees(side * OldPose.BLOCK_ROT_Z));
             return;
         }
         boolean usingThisHand = player.isUsingItem() && player.getUsedItemHand() == hand;

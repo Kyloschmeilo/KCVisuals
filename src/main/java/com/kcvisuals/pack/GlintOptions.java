@@ -37,7 +37,7 @@ public record GlintOptions(boolean enabled, int rgb, Function<String, byte[]> va
 
     private static byte[] readVanilla(String path) {
         try {
-            var pack = net.minecraft.client.Minecraft.getInstance().getVanillaPackResources().fullResources();
+            var pack = net.minecraft.client.Minecraft.getInstance().getVanillaPackResources();
             var supplier = pack.getResource(net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
                     net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", path));
             if (supplier == null) {

@@ -54,13 +54,13 @@ public class CustomHand extends Module {
     public void applyItemTransform(PoseStack matrices, HumanoidArm arm) {
         float side = arm == HumanoidArm.RIGHT ? 1f : -1f;
         if (rotX.get() != 0) {
-            matrices.rotate(Axis.XP.rotationDegrees(rotX.getFloat()));
+            matrices.mulPose(Axis.XP.rotationDegrees(rotX.getFloat()));
         }
         if (rotY.get() != 0) {
-            matrices.rotate(Axis.YP.rotationDegrees(side * rotY.getFloat()));
+            matrices.mulPose(Axis.YP.rotationDegrees(side * rotY.getFloat()));
         }
         if (rotZ.get() != 0) {
-            matrices.rotate(Axis.ZP.rotationDegrees(side * rotZ.getFloat()));
+            matrices.mulPose(Axis.ZP.rotationDegrees(side * rotZ.getFloat()));
         }
         float s = scale.getFloat();
         matrices.scale(s, s, s);

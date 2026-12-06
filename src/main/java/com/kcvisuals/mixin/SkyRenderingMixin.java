@@ -20,8 +20,8 @@ public abstract class SkyRenderingMixin {
         if (sky == null || !sky.enabled() || state.skybox != DimensionType.Skybox.OVERWORLD) {
             return;
         }
-        int top = sky.top.get();
-        state.skyColor = new org.joml.Vector3f(((top >> 16) & 0xFF) / 255f, ((top >> 8) & 0xFF) / 255f, (top & 0xFF) / 255f);
+
+        state.skyColor = sky.top.get() | 0xFF000000;
         state.starBrightness = sky.stars.get() ? sky.starBrightness.getFloat() : 0f;
     }
 }
