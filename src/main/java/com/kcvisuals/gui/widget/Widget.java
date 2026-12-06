@@ -1,6 +1,6 @@
 package com.kcvisuals.gui.widget;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Minimal retained widget: position, visibility, and the input callbacks a {@code TabPanel} forwards. */
 public abstract class Widget {
@@ -33,7 +33,7 @@ public abstract class Widget {
         return hovered;
     }
 
-    public abstract void render(DrawContext ctx, int mx, int my, float delta);
+    public abstract void render(GuiGraphicsExtractor ctx, int mx, int my, float delta);
 
     public boolean mouseClicked(double mx, double my, int button) {
         return false;

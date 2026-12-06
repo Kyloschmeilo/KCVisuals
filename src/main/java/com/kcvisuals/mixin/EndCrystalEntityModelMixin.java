@@ -3,9 +3,9 @@ package com.kcvisuals.mixin;
 import com.kcvisuals.module.visual.CrystalLook;
 import com.kcvisuals.render.crystal.CrystalMath;
 import com.kcvisuals.render.crystal.CrystalTint;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.entity.model.EndCrystalEntityModel;
-import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.object.crystal.EndCrystalModel;
+import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Crystal Look: spin, bounce, colour and bottom plate. All of it happens in setAngles (which the renderer runs just
  * before drawing), so only the drawn model changes, never the entity.
  */
-@Mixin(EndCrystalEntityModel.class)
+@Mixin(EndCrystalModel.class)
 public abstract class EndCrystalEntityModelMixin {
-    private static final String SET_ANGLES = "setAngles(Lnet/minecraft/client/render/entity/state/EndCrystalEntityRenderState;)V";
+    private static final String SET_ANGLES = "setupAnim(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;)V";
 
     @Shadow @org.spongepowered.asm.mixin.Final public ModelPart base;
     @Shadow @org.spongepowered.asm.mixin.Final public ModelPart outerGlass;
@@ -39,7 +39,7 @@ public abstract class EndCrystalEntityModelMixin {
     }
 
     @Inject(method = SET_ANGLES, at = @At("TAIL"))
-    private void kcvisuals$look(EndCrystalEntityRenderState state, CallbackInfo ci) {
+    private void kcvisuals$look(EndCrystalRenderState state, CallbackInfo ci) {
         boolean on = CrystalLook.active();
         int core = 0;
         int frame = 0;

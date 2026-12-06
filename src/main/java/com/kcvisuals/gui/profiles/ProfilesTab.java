@@ -18,9 +18,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Profiles tab: list of saved profiles with New / Duplicate / Rename / Delete / Activate. */
 public class ProfilesTab implements TabPanel {
@@ -103,7 +103,7 @@ public class ProfilesTab implements TabPanel {
         if (sel == null) {
             return;
         }
-        net.minecraft.client.MinecraftClient.getInstance().keyboard
+        net.minecraft.client.Minecraft.getInstance().keyboardHandler
                 .setClipboard(ProfileStore.exportString(sel.name(), sel.selection()));
         flash("“" + sel.name() + "” copied to the clipboard", Theme.SUCCESS);
     }
@@ -111,7 +111,7 @@ public class ProfilesTab implements TabPanel {
     private void doImport() {
         ProfileStore.Shared shared;
         try {
-            shared = ProfileStore.parseShared(net.minecraft.client.MinecraftClient.getInstance().keyboard.getClipboard());
+            shared = ProfileStore.parseShared(net.minecraft.client.Minecraft.getInstance().keyboardHandler.getClipboard());
         } catch (IllegalArgumentException e) {
             flash("The clipboard does not contain a KC Visuals profile", Theme.WARNING);
             return;
@@ -186,7 +186,7 @@ public class ProfilesTab implements TabPanel {
     private void flash(String msg, int color) {
         message = msg;
         messageColor = color;
-        messageUntil = Util.getMeasuringTimeMs() + 3500;
+        messageUntil = Util.getMillis() + 3500;
     }
 
     /** Validated name from the text field, or null (with an error message shown). */
@@ -314,7 +314,7 @@ public class ProfilesTab implements TabPanel {
             flash("The active profile cannot be deleted", Theme.WARNING);
             return;
         }
-        long now = Util.getMeasuringTimeMs();
+        long now = Util.getMillis();
         if (now > confirmDeleteUntil) {
             confirmDeleteUntil = now + CONFIRM_MS;
             return;
@@ -330,7 +330,7 @@ public class ProfilesTab implements TabPanel {
         if (selected == null) {
             return;
         }
-        long now = Util.getMeasuringTimeMs();
+        long now = Util.getMillis();
         if (session.isDirty() && now > confirmActivateUntil) {
             // un-applied picks in the Packs tab would be replaced by the profile: ask once more
             confirmActivateUntil = now + CONFIRM_MS;
@@ -348,19 +348,19 @@ public class ProfilesTab implements TabPanel {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         session.ensureLoaded();
         if (builtRevision != session.revision()) {
             refresh();
         }
         Info sel = find(selected);
-        boolean confirming = Util.getMeasuringTimeMs() < confirmDeleteUntil;
+        boolean confirming = Util.getMillis() < confirmDeleteUntil;
         delete.label(confirming ? "Really delete?" : "Delete");
         delete.style = confirming ? Button.Style.DANGER : Button.Style.SECONDARY;
         boolean isActive = sel != null && sel.name().equals(activeName());
         delete.enabled = sel != null && !isActive;
         activate.enabled = sel != null && session.index() != null && !session.isApplying() && !session.isSelectionUnknown();
-        boolean confirmActivate = Util.getMeasuringTimeMs() < confirmActivateUntil;
+        boolean confirmActivate = Util.getMillis() < confirmActivateUntil;
         activate.label(session.isApplying() ? "Applying…"
                 : confirmActivate ? "Discard changes?" : (isActive ? "Re-apply" : "Activate"));
         activate.style = confirmActivate ? Button.Style.DANGER : Button.Style.PRIMARY;
@@ -384,8 +384,8 @@ public class ProfilesTab implements TabPanel {
             String title = Draw.ellipsize(sel.name(), Math.max(20, export.x - hx - 50));
             Draw.text(ctx, title, hx, hy, Theme.TEXT);
             if (isActive) {
-                int bx = hx + Draw.font().getWidth(title) + 8;
-                Draw.roundRect(ctx, bx - 1, hy - 3, Draw.font().getWidth("Active") + 10, 14, 7, Theme.withAlpha(Theme.ACCENT, 0.3f));
+                int bx = hx + Draw.font().width(title) + 8;
+                Draw.roundRect(ctx, bx - 1, hy - 3, Draw.font().width("Active") + 10, 14, 7, Theme.withAlpha(Theme.ACCENT, 0.3f));
                 Draw.text(ctx, "Active", bx + 4, hy, 0xFFFFFFFF);
             }
             int n = sel.selection().picks().size();
@@ -400,7 +400,7 @@ public class ProfilesTab implements TabPanel {
         delete.render(ctx, mx, my, delta);
         activate.render(ctx, mx, my, delta);
 
-        if (message != null && Util.getMeasuringTimeMs() < messageUntil) {
+        if (message != null && Util.getMillis() < messageUntil) {
             Draw.text(ctx, Draw.ellipsize(message, detW - 16 - activate.w - delete.w),
                     detX + 10, activate.y + 6, messageColor);
         } else if (session.isSelectionUnknown()) {
@@ -426,7 +426,7 @@ public class ProfilesTab implements TabPanel {
         }
 
         @Override
-        protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
+        protected void renderContent(GuiGraphicsExtractor ctx, int mx, int my, float delta, int top, boolean inside) {
             String active = activeName();
             for (int i = 0; i < profiles.size(); i++) {
                 Info p = profiles.get(i);
@@ -456,7 +456,7 @@ public class ProfilesTab implements TabPanel {
                 Draw.text(ctx, sub, tx, ry + 13, Theme.TEXT_FAINT);
                 if (act) {
                     String a = "Active";
-                    int aw = Draw.font().getWidth(a);
+                    int aw = Draw.font().width(a);
                     Draw.roundRect(ctx, rx + rw - aw - 14, ry + 6, aw + 8, 12, 6, Theme.withAlpha(Theme.SUCCESS, 0.25f));
                     Draw.text(ctx, a, rx + rw - aw - 10, ry + 8, Theme.SUCCESS);
                 }
@@ -505,7 +505,7 @@ public class ProfilesTab implements TabPanel {
         }
 
         @Override
-        protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
+        protected void renderContent(GuiGraphicsExtractor ctx, int mx, int my, float delta, int top, boolean inside) {
             List<String[]> rows = rows();
             if (rows.isEmpty()) {
                 Draw.text(ctx, "No category customized – choose one in the Packs tab.", x + 4, top + 4, Theme.TEXT_FAINT);
@@ -559,7 +559,7 @@ public class ProfilesTab implements TabPanel {
         if (name.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_DOWN) {
+        if (keyCode == InputConstants.KEY_UP || keyCode == InputConstants.KEY_DOWN) {
             int i = 0;
             for (int k = 0; k < profiles.size(); k++) {
                 if (profiles.get(k).name().equals(selected)) {
@@ -567,7 +567,7 @@ public class ProfilesTab implements TabPanel {
                 }
             }
             if (!profiles.isEmpty()) {
-                i = Math.floorMod(i + (keyCode == GLFW.GLFW_KEY_UP ? -1 : 1), profiles.size());
+                i = Math.floorMod(i + (keyCode == InputConstants.KEY_UP ? -1 : 1), profiles.size());
                 selectProfile(profiles.get(i).name());
             }
             return true;

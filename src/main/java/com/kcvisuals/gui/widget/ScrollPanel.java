@@ -1,7 +1,7 @@
 package com.kcvisuals.gui.widget;
 
 import com.kcvisuals.gui.Theme;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Clipped, smoothly scrolling viewport. Subclasses draw their content with {@link #renderContent} at
@@ -25,7 +25,7 @@ public abstract class ScrollPanel extends Widget {
     protected abstract int contentHeight();
 
     /** Draws the content; {@code top} is the y of content row 0 (already offset by the scroll). */
-    protected abstract void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean mouseInside);
+    protected abstract void renderContent(GuiGraphicsExtractor ctx, int mx, int my, float delta, int top, boolean mouseInside);
 
     /** A click inside the viewport; {@code cy} is relative to the content origin. */
     protected boolean contentClicked(double mx, double cy, int button) {
@@ -75,7 +75,7 @@ public abstract class ScrollPanel extends Widget {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (!visible) {
             return;
         }

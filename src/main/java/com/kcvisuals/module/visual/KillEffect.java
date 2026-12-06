@@ -7,18 +7,18 @@ import com.kcvisuals.module.setting.ModeSetting;
 import com.kcvisuals.render.Effects;
 import com.kcvisuals.render.Shapes;
 import com.kcvisuals.render.WorldRender;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Random;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
+import net.minecraft.client.Minecraft;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Effect where an entity dies that you hit within the last {@link #WINDOW_MS} ms: a lightning bolt or a burst (ring
@@ -48,11 +48,11 @@ public class KillEffect extends Module implements WorldRender.Renderer, WorldRen
     public KillEffect() {
         super("kill_effect", "Kill Effect", "Lightning or a burst where something you hit dies.");
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (enabled() && world.isClient() && player == MinecraftClient.getInstance().player
+            if (enabled() && world.isClientSide() && player == Minecraft.getInstance().player
                     && entity instanceof LivingEntity) {
                 recent.put(entity.getId(), System.currentTimeMillis());
             }
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         });
     }
 
@@ -63,20 +63,20 @@ public class KillEffect extends Module implements WorldRender.Renderer, WorldRen
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        if (mc.world != lastWorld) {
-            lastWorld = mc.world;
+    public void tick(Minecraft mc) {
+        if (mc.level != lastWorld) {
+            lastWorld = mc.level;
             onDisable();
         }
-        if (mc.world == null || recent.isEmpty()) {
+        if (mc.level == null || recent.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
         ObjectIterator<Int2LongMap.Entry> it = recent.int2LongEntrySet().iterator();
         while (it.hasNext()) {
             Int2LongMap.Entry e = it.next();
-            Entity ent = mc.world.getEntityById(e.getIntKey());
-            if (ent instanceof LivingEntity le && (le.isDead() || le.getHealth() <= 0f)) {
+            Entity ent = mc.level.getEntity(e.getIntKey());
+            if (ent instanceof LivingEntity le && (le.isDeadOrDying() || le.getHealth() <= 0f)) {
                 trigger(mc, le);
                 it.remove();
             } else if (ent == null || now - e.getLongValue() > WINDOW_MS) {
@@ -86,7 +86,7 @@ public class KillEffect extends Module implements WorldRender.Renderer, WorldRen
     }
 
     /** Starts the effect at the entity's position (also usable as a preview). */
-    public void trigger(MinecraftClient mc, Entity target) {
+    public void trigger(Minecraft mc, Entity target) {
         int i = next;
         next = (next + 1) % MAX_EFFECTS;
         ex[i] = target.getX();
@@ -95,12 +95,12 @@ public class KillEffect extends Module implements WorldRender.Renderer, WorldRen
         bolts[i] = Effects.bolt(rnd, 14f, 9);
         seed[i] = rnd.nextInt(1000);
         start[i] = System.nanoTime();
-        if (mc.world != null) {
+        if (mc.level != null) {
             switch (sound.get()) {
-                case SOUND_THUNDER -> mc.world.playSoundClient(ex[i], ey[i], ez[i], SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER,
-                        SoundCategory.PLAYERS, 0.45f, 1.2f, false);
-                case SOUND_ORB -> mc.world.playSoundClient(ex[i], ey[i], ez[i], SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
-                        SoundCategory.PLAYERS, 0.8f, 0.7f, false);
+                case SOUND_THUNDER -> mc.level.playLocalSound(ex[i], ey[i], ez[i], SoundEvents.LIGHTNING_BOLT_THUNDER,
+                        SoundSource.PLAYERS, 0.45f, 1.2f, false);
+                case SOUND_ORB -> mc.level.playLocalSound(ex[i], ey[i], ez[i], SoundEvents.EXPERIENCE_ORB_PICKUP,
+                        SoundSource.PLAYERS, 0.8f, 0.7f, false);
                 default -> {}
             }
         }

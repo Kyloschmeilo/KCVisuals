@@ -1,6 +1,6 @@
 package com.kcvisuals.render;
 
-import net.minecraft.client.render.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 
 /** Shared, allocation-free burst effects (sparks, lightning bolts) in camera-relative coordinates. */
 public final class Effects {

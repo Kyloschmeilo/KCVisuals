@@ -9,12 +9,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 
 /**
@@ -110,7 +110,7 @@ public class PackGrid extends ScrollPanel {
     }
 
     @Override
-    protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
+    protected void renderContent(GuiGraphicsExtractor ctx, int mx, int my, float delta, int top, boolean inside) {
         rebuildIfNeeded();
         if (category == null) {
             return;
@@ -148,12 +148,12 @@ public class PackGrid extends ScrollPanel {
             int ty = oy + g.cellH() + 14;
             Draw.textCentered(ctx, Draw.ellipsize(msg, w - 16), x + w / 2, ty, Theme.TEXT_FAINT);
         }
-        if (hovered != null && Draw.font().getWidth(hovered.name()) > g.cellW() + GAP) {
-            ctx.drawTooltip(Draw.font(), Text.literal(hovered.name()), mx, my);
+        if (hovered != null && Draw.font().width(hovered.name()) > g.cellW() + GAP) {
+            ctx.setTooltipForNextFrame(Draw.font(), Component.literal(hovered.name()), mx, my);
         }
     }
 
-    private void drawTile(DrawContext ctx, Tile t, int tx, int ty, int tw, float hv, float sv, boolean over) {
+    private void drawTile(GuiGraphicsExtractor ctx, Tile t, int tx, int ty, int tw, float hv, float sv, boolean over) {
         int lift = Math.round(hv * 1.5f);
         int by = ty - lift;
         if (sv > 0.01f) {
@@ -202,28 +202,28 @@ public class PackGrid extends ScrollPanel {
      * One preview centred on (cx, cy) in a {@code size} box: the 3D render (turning while hovered), the 2D texture, a
      * loading pulse, or the dimmed Vanilla image with a "3D"/"Model" badge when the pack has no usable image.
      */
-    private void drawView(DrawContext ctx, Tile t, PreviewCache.View view, int cx, int cy, int size, boolean over) {
+    private void drawView(GuiGraphicsExtractor ctx, Tile t, PreviewCache.View view, int cx, int cy, int size, boolean over) {
         PreviewCache previews = session.previews();
         PreviewCache.Preview p = previews.preview(t.packId(), category, view);
         if (p != null) {
             if (over && p.model()) {
                 PreviewCache.Strip s = previews.hoverStrip(t.packId(), category, view);
                 if (s != null) {
-                    long now = Util.getMeasuringTimeMs();
+                    long now = Util.getMillis();
                     if (stripStart < 0) {
                         stripStart = now;
                     }
                     int frame = (int) ((now - stripStart) / FRAME_MS % s.frames());
-                    ctx.drawTexture(RenderPipelines.GUI_TEXTURED, s.id(), cx - size / 2, cy - size / 2, 0, frame * s.size(),
+                    ctx.blit(RenderPipelines.GUI_TEXTURED, s.id(), cx - size / 2, cy - size / 2, 0, frame * s.size(),
                             size, size, s.size(), s.size(), s.size(), s.size() * s.frames());
                     return;
                 }
             }
             int[] fitted = fit(p.width(), p.height(), size);
-            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, p.id(), cx - fitted[0] / 2, cy - fitted[1] / 2, 0, 0,
+            ctx.blit(RenderPipelines.GUI_TEXTURED, p.id(), cx - fitted[0] / 2, cy - fitted[1] / 2, 0, 0,
                     fitted[0], fitted[1], p.width(), p.height(), p.width(), p.height());
         } else if (previews.isLoading(t.packId(), category, view)) {
-            float pulse = 0.5f + 0.5f * (float) Math.sin(Util.getMeasuringTimeMs() / 180.0);
+            float pulse = 0.5f + 0.5f * (float) Math.sin(Util.getMillis() / 180.0);
             Draw.roundRect(ctx, cx - size / 2 + 4, cy - size / 2 + 4, size - 8, size - 8, 4,
                     Theme.withAlpha(Theme.SURFACE_HOVER, 0.5f + 0.5f * pulse));
         } else if (view == PreviewCache.View.ITEM) {
@@ -233,22 +233,22 @@ public class PackGrid extends ScrollPanel {
             PreviewCache.Preview v = previews.preview(PreviewCache.VANILLA, category);
             if (v != null) {
                 int[] fitted = fit(v.width(), v.height(), size);
-                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, v.id(), cx - fitted[0] / 2, cy - fitted[1] / 2, 0, 0,
+                ctx.blit(RenderPipelines.GUI_TEXTURED, v.id(), cx - fitted[0] / 2, cy - fitted[1] / 2, 0, 0,
                         fitted[0], fitted[1], v.width(), v.height(), v.width(), v.height(), 0x59FFFFFF);
             }
-            int bw = Math.min(TILE - 8, Draw.font().getWidth(badge) + 8);
+            int bw = Math.min(TILE - 8, Draw.font().width(badge) + 8);
             Draw.roundRect(ctx, cx - bw / 2, cy + 12, bw, 9, 4, Theme.withAlpha(Theme.BORDER, 0.95f));
             Draw.textCentered(ctx, badge, cx, cy + 13, Theme.TEXT_DIM);
         }
     }
 
     /** Small (3/4 size) centred caption. */
-    private static void caption(DrawContext ctx, String s, int cx, int y) {
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().translate(cx, y);
-        ctx.getMatrices().scale(0.75f, 0.75f);
+    private static void caption(GuiGraphicsExtractor ctx, String s, int cx, int y) {
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(cx, y);
+        ctx.pose().scale(0.75f, 0.75f);
         Draw.textCentered(ctx, s, 0, 0, Theme.TEXT_FAINT);
-        ctx.getMatrices().popMatrix();
+        ctx.pose().popMatrix();
     }
 
     /** Scales (w, h) so that the longer side equals {@code box}, keeping the aspect ratio. */
@@ -276,8 +276,8 @@ public class PackGrid extends ScrollPanel {
         Tile t = tiles.get(idx);
         String pack = PreviewCache.VANILLA.equals(t.packId()) ? null : t.packId();
         session.select(category.id(), pack);
-        MinecraftClient.getInstance().getSoundManager()
-                .play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK.value(), 1.4f, 0.4f));
+        Minecraft.getInstance().getSoundManager()
+                .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.4f, 0.4f));
         return true;
     }
 

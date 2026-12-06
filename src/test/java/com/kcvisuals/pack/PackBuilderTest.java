@@ -88,9 +88,9 @@ class PackBuilderTest {
         JsonObject pack = JsonParser.parseString(Files.readString(dir.resolve("out/pack.mcmeta")))
                 .getAsJsonObject().getAsJsonObject("pack");
         assertEquals("KC Visuals Custom", pack.get("description").getAsString());
-        assertEquals(75, pack.get("pack_format").getAsInt());
-        assertEquals(75, pack.get("min_format").getAsInt());
-        assertEquals(75, pack.get("max_format").getAsInt());
+        assertEquals(97, pack.get("pack_format").getAsInt());
+        assertEquals(97, pack.get("min_format").getAsInt());
+        assertEquals(97, pack.get("max_format").getAsInt());
     }
 
     @Test

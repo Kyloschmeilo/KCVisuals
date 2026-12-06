@@ -9,8 +9,8 @@ import com.kcvisuals.module.setting.NumberSetting;
 import com.kcvisuals.render.CrosshairGeometry;
 import com.kcvisuals.render.CrosshairGeometry.Rect;
 import java.util.List;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Custom crosshair drawn in framebuffer pixels. InGameHudCrosshairMixin calls {@link #draw} in place of the vanilla
@@ -53,15 +53,15 @@ public class Crosshair extends Module {
         return cached;
     }
 
-    public void draw(DrawContext ctx) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        float scale = Math.max(1, mc.getWindow().getScaleFactor());
-        int cx = Math.round(ctx.getScaledWindowWidth() * scale / 2f);
-        int cy = Math.round(ctx.getScaledWindowHeight() * scale / 2f);
+    public void draw(GuiGraphicsExtractor ctx) {
+        Minecraft mc = Minecraft.getInstance();
+        float scale = Math.max(1, mc.getWindow().getGuiScale());
+        int cx = Math.round(ctx.guiWidth() * scale / 2f);
+        int cy = Math.round(ctx.guiHeight() * scale / 2f);
         int c = color.get();
         List<Rect> rects = shapes();
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().scale(1f / scale, 1f / scale);
+        ctx.pose().pushMatrix();
+        ctx.pose().scale(1f / scale, 1f / scale);
         if (outline.get()) {
             int o = c & 0xFF000000; // black, same opacity as the crosshair
             for (Rect r : rects) {
@@ -72,6 +72,6 @@ public class Crosshair extends Module {
         for (Rect r : rects) {
             ctx.fill(cx + r.x0(), cy + r.y0(), cx + r.x1(), cy + r.y1(), c);
         }
-        ctx.getMatrices().popMatrix();
+        ctx.pose().popMatrix();
     }
 }

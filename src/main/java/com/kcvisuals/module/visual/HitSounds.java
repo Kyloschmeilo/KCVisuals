@@ -4,12 +4,12 @@ import com.kcvisuals.module.Module;
 import com.kcvisuals.module.setting.ModeSetting;
 import com.kcvisuals.module.setting.NumberSetting;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Plays an extra sound only for yourself when you hit a living entity. Vanilla hit sounds are unchanged; nothing is
@@ -26,28 +26,28 @@ public class HitSounds extends Module {
     public HitSounds() {
         super("hit_sounds", "Hit Sounds", "Extra sound for you when you hit something.");
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            MinecraftClient mc = MinecraftClient.getInstance();
-            if (enabled() && world.isClient() && player == mc.player && entity instanceof LivingEntity le && le.isAlive()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (enabled() && world.isClientSide() && player == mc.player && entity instanceof LivingEntity le && le.isAlive()) {
                 play(mc);
             }
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         });
     }
 
     /** Plays the selected sound once (also used as a preview). */
-    public void play(MinecraftClient mc) {
-        mc.getSoundManager().play(PositionedSoundInstance.ui(event(), pitch.getFloat(), volume.getFloat()));
+    public void play(Minecraft mc) {
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(event(), pitch.getFloat(), volume.getFloat()));
     }
 
     private SoundEvent event() {
         return switch (sound.get()) {
             case CLICK -> SoundEvents.UI_BUTTON_CLICK.value();
-            case CRIT -> SoundEvents.ENTITY_PLAYER_ATTACK_CRIT;
-            case BELL -> SoundEvents.BLOCK_NOTE_BLOCK_BELL.value();
-            case BASS -> SoundEvents.BLOCK_NOTE_BLOCK_BASS.value();
-            case CHIME -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
-            case HAT -> SoundEvents.BLOCK_NOTE_BLOCK_HAT.value();
-            default -> SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP;
+            case CRIT -> SoundEvents.PLAYER_ATTACK_CRIT;
+            case BELL -> SoundEvents.NOTE_BLOCK_BELL.value();
+            case BASS -> SoundEvents.NOTE_BLOCK_BASS.value();
+            case CHIME -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case HAT -> SoundEvents.NOTE_BLOCK_HAT.value();
+            default -> SoundEvents.EXPERIENCE_ORB_PICKUP;
         };
     }
 }

@@ -6,9 +6,9 @@ import com.kcvisuals.module.setting.ColorSetting;
 import com.kcvisuals.module.setting.NumberSetting;
 import com.kcvisuals.render.Shapes;
 import com.kcvisuals.render.WorldRender;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.util.math.Vec3d;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
 
 /** Translucent gradient cone above the player's own head; only visible in third person. */
 public class ChinaHat extends Module implements WorldRender.Renderer {
@@ -23,12 +23,12 @@ public class ChinaHat extends Module implements WorldRender.Renderer {
 
     @Override
     public void renderWorld(WorldRender.Frame f) {
-        ClientPlayerEntity p = f.mc.player;
-        if (f.mc.options.getPerspective().isFirstPerson() || p.isInvisible()) {
+        LocalPlayer p = f.mc.player;
+        if (f.mc.options.getCameraType().isFirstPerson() || p.isInvisible()) {
             return;
         }
-        Vec3d pos = p.getLerpedPos(f.tickDelta);
-        float x = f.rx(pos.x), y = f.ry(pos.y + p.getHeight() + 0.06), z = f.rz(pos.z);
+        Vec3 pos = p.getPosition(f.tickDelta);
+        float x = f.rx(pos.x), y = f.ry(pos.y + p.getBbHeight() + 0.06), z = f.rz(pos.z);
         float r = radius.getFloat(), h = height.getFloat();
         int a = color1.get(), b = color2.get();
         VertexConsumer q = f.consumers.getBuffer(Shapes.quads());

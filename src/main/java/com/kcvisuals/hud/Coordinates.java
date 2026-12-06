@@ -3,8 +3,8 @@ package com.kcvisuals.hud;
 import com.kcvisuals.gui.Theme;
 import com.kcvisuals.gui.widget.Draw;
 import java.util.Locale;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.player.Player;
 
 /** XYZ of the player plus the facing direction. */
 public final class Coordinates extends HudElement {
@@ -21,15 +21,15 @@ public final class Coordinates extends HudElement {
 
     @Override
     public void prepare(boolean preview) {
-        PlayerEntity p = mc().player;
+        Player p = mc().player;
         // reduced debug info (servers hiding coordinates) must be respected outside the editor preview
-        shown = preview || (p != null && !mc().player.hasReducedDebugInfo());
+        shown = preview || (p != null && !mc().player.isReducedDebugInfo());
         if (!shown) {
             return;
         }
         xyz = preview ? "X 128.5   Y 64.0   Z -312.2" : buildXyz(p);
         facing = preview ? "Facing: North (-Z)" : buildFacing(p);
-        width = 10 + Math.max(Draw.font().getWidth(xyz), Draw.font().getWidth(facing)) + 6;
+        width = 10 + Math.max(Draw.font().width(xyz), Draw.font().width(facing)) + 6;
     }
 
     @Override
@@ -37,18 +37,18 @@ public final class Coordinates extends HudElement {
         return shown;
     }
 
-    private static String buildXyz(PlayerEntity p) {
+    private static String buildXyz(Player p) {
         if (p == null) {
             return "X 128.5   Y 64.0   Z -312.2";
         }
         return String.format(Locale.ROOT, "X %.1f   Y %.1f   Z %.1f", p.getX(), p.getY(), p.getZ());
     }
 
-    private static String buildFacing(PlayerEntity p) {
+    private static String buildFacing(Player p) {
         if (p == null) {
             return "Facing: North (-Z)";
         }
-        String dir = switch (p.getHorizontalFacing()) {
+        String dir = switch (p.getDirection()) {
             case NORTH -> "North (-Z)";
             case SOUTH -> "South (+Z)";
             case EAST -> "East (+X)";
@@ -69,7 +69,7 @@ public final class Coordinates extends HudElement {
     }
 
     @Override
-    public void render(DrawContext ctx, int x, int y, boolean preview) {
+    public void render(GuiGraphicsExtractor ctx, int x, int y, boolean preview) {
         HudStyle.panel(ctx, x, y, width, H);
         HudStyle.accentBar(ctx, x, y, H);
         Draw.text(ctx, xyz, x + 10, y + 4, Theme.TEXT);

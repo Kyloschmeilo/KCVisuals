@@ -7,17 +7,17 @@ import com.kcvisuals.module.setting.ColorSetting;
 import com.kcvisuals.render.Effects;
 import com.kcvisuals.render.Shapes;
 import com.kcvisuals.render.WorldRender;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Ring, sparks and a pop counter when a player uses a totem of undying. Driven by the totem status the server already
@@ -56,8 +56,8 @@ public class TotemPops extends Module implements WorldRender.Renderer, WorldRend
     }
 
     private void pop(Entity e) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (!(e instanceof PlayerEntity) || (e == mc.player && !self.get())) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(e instanceof Player) || (e == mc.player && !self.get())) {
             return;
         }
         int n = pops.addTo(e.getId(), 1) + 1;
@@ -68,7 +68,7 @@ public class TotemPops extends Module implements WorldRender.Renderer, WorldRend
         ex[i] = e.getX();
         ey[i] = e.getY();
         ez[i] = e.getZ();
-        eh[i] = e.getHeight();
+        eh[i] = e.getBbHeight();
         seed[i] = e.getId() * 31 + n;
         start[i] = System.nanoTime();
     }
@@ -80,18 +80,18 @@ public class TotemPops extends Module implements WorldRender.Renderer, WorldRend
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        if (mc.world != lastWorld) {
-            lastWorld = mc.world;
+    public void tick(Minecraft mc) {
+        if (mc.level != lastWorld) {
+            lastWorld = mc.level;
             onDisable();
         }
-        if (mc.world == null || pops.isEmpty()) {
+        if (mc.level == null || pops.isEmpty()) {
             return;
         }
         ObjectIterator<Int2IntMap.Entry> it = pops.int2IntEntrySet().iterator();
         while (it.hasNext()) {
-            Entity e = mc.world.getEntityById(it.next().getIntKey());
-            if (e instanceof LivingEntity le && le.isDead()) {
+            Entity e = mc.level.getEntity(it.next().getIntKey());
+            if (e instanceof LivingEntity le && le.isDeadOrDying()) {
                 it.remove();
             }
         }
@@ -136,18 +136,18 @@ public class TotemPops extends Module implements WorldRender.Renderer, WorldRend
     }
 
     private void drawLabels(WorldRender.Frame f, long now, int c) {
-        TextRenderer tr = f.mc.textRenderer;
-        MatrixStack m = f.matrices;
+        Font tr = f.mc.font;
+        PoseStack m = f.matrices;
         for (int i = 0; i < MAX_EFFECTS; i++) {
             float t = progress(i, now);
             // only the newest pop of a player shows its counter
             if (t < 0f || newer(i, now)) {
                 continue;
             }
-            Entity e = f.mc.world.getEntityById(owner[i]);
-            double bx = e != null ? e.getLerpedPos(f.tickDelta).x : ex[i];
-            double by = e != null ? e.getLerpedPos(f.tickDelta).y : ey[i];
-            double bz = e != null ? e.getLerpedPos(f.tickDelta).z : ez[i];
+            Entity e = f.mc.level.getEntity(owner[i]);
+            double bx = e != null ? e.getPosition(f.tickDelta).x : ex[i];
+            double by = e != null ? e.getPosition(f.tickDelta).y : ey[i];
+            double bz = e != null ? e.getPosition(f.tickDelta).z : ez[i];
             float x = f.rx(bx), y = f.ry(by) + eh[i] + 0.75f + 0.3f * Effects.easeOut(t), z = f.rz(bz);
             float alpha = t < 0.75f ? 1f : 1f - (t - 0.75f) / 0.25f;
             if (alpha < 0.05f) {
@@ -155,15 +155,14 @@ public class TotemPops extends Module implements WorldRender.Renderer, WorldRend
             }
             float pop = t < 0.12f ? 0.6f + 0.4f * (t / 0.12f) : 1f;
             float scale = 0.028f * pop;
-            m.push();
+            m.pushPose();
             m.translate(x, y, z);
-            m.multiply(f.mc.gameRenderer.getCamera().getRotation());
+            m.rotate(f.mc.gameRenderer.mainCamera().rotation());
             m.scale(scale, -scale, scale);
             String s = label[i];
-            float w = tr.getWidth(s);
-            tr.draw(s, -w / 2f, 0f, Shapes.alpha(c, alpha), true, m.peek().getPositionMatrix(), f.consumers,
-                    TextRenderer.TextLayerType.NORMAL, Shapes.alpha(0x99000000, alpha), LightmapTextureManager.MAX_LIGHT_COORDINATE);
-            m.pop();
+            float w = tr.width(s);
+            f.text(m, s, -w / 2f, 0f, Shapes.alpha(c, alpha), true, Shapes.alpha(0x99000000, alpha));
+            m.popPose();
         }
     }
 

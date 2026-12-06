@@ -4,8 +4,8 @@ import com.kcvisuals.KCPaths;
 import com.kcvisuals.KCVisuals;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
 
 /** Applies the active profile once, after the client's first resource load has finished (title screen showing). */
 public final class StartupApply {
@@ -17,13 +17,13 @@ public final class StartupApply {
         ClientTickEvents.END_CLIENT_TICK.register(StartupApply::tick);
     }
 
-    private static void tick(MinecraftClient mc) {
-        if (done || mc.getOverlay() != null || !(mc.currentScreen instanceof TitleScreen)) {
+    private static void tick(Minecraft mc) {
+        if (done || mc.gui.overlay() != null || !(mc.gui.screen() instanceof TitleScreen)) {
             return;
         }
         done = true;
         KCPaths paths = KCVisuals.pathsOrDefault();
-        boolean packEnabled = mc.getResourcePackManager().getEnabledIds().contains(GeneratedPackProvider.PACK_ID);
+        boolean packEnabled = mc.getResourcePackRepository().getSelectedIds().contains(GeneratedPackProvider.PACK_ID);
         CompletableFuture.supplyAsync(() -> {
             GlintOptions glintNow = GlintOptions.current();
             ProfileStore store = new ProfileStore(paths.profiles());

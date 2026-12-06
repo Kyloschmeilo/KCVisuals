@@ -2,11 +2,11 @@ package com.kcvisuals.hud;
 
 import com.kcvisuals.gui.Theme;
 import com.kcvisuals.gui.widget.Draw;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** WASD plus left/right mouse button with clicks per second. */
 public final class Keystrokes extends HudElement {
@@ -32,15 +32,14 @@ public final class Keystrokes extends HudElement {
 
     /** Called once per rendered frame; detects mouse button presses by their rising edge. */
     public static void poll() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.currentScreen != null) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.gui.screen() != null) {
             seeded = false;
             return;
         }
-        long handle = mc.getWindow().getHandle();
-        long now = Util.getMeasuringTimeMs();
-        boolean l = GLFW.glfwGetMouseButton(handle, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-        boolean r = GLFW.glfwGetMouseButton(handle, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        long now = Util.getMillis();
+        boolean l = mc.mouseHandler.isLeftPressed();
+        boolean r = mc.mouseHandler.isRightPressed();
         if (!seeded) {
             // first poll after a screen closed: adopt the current state so a held button is not counted as a click
             seeded = true;
@@ -61,12 +60,12 @@ public final class Keystrokes extends HudElement {
     @Override
     public void prepare(boolean preview) {
         this.preview = preview;
-        GameOptions o = mc().options;
-        long now = Util.getMeasuringTimeMs();
-        down[0] = preview || o.forwardKey.isPressed();
-        down[1] = o.leftKey.isPressed();
-        down[2] = o.backKey.isPressed();
-        down[3] = o.rightKey.isPressed();
+        Options o = mc().options;
+        long now = Util.getMillis();
+        down[0] = preview || o.keyUp.isDown();
+        down[1] = o.keyLeft.isDown();
+        down[2] = o.keyDown.isDown();
+        down[3] = o.keyRight.isDown();
         down[4] = lmbDown || preview;
         down[5] = rmbDown;
         lc = preview ? 8 : LMB.cps(now);
@@ -84,7 +83,7 @@ public final class Keystrokes extends HudElement {
     }
 
     @Override
-    public void render(DrawContext ctx, int x, int y, boolean preview) {
+    public void render(GuiGraphicsExtractor ctx, int x, int y, boolean preview) {
         key(ctx, 0, x + KEY + GAP, y, KEY, KEY, "W", null, down[0]);
         int row2 = y + KEY + GAP;
         key(ctx, 1, x, row2, KEY, KEY, "A", null, down[1]);
@@ -96,19 +95,19 @@ public final class Keystrokes extends HudElement {
         key(ctx, 5, x + W - mw, row3, mw, KEY + 2, "RMB", rc + " CPS", down[5]);
     }
 
-    private void key(DrawContext ctx, int i, int x, int y, int w, int h, String label, String sub, boolean down) {
+    private void key(GuiGraphicsExtractor ctx, int i, int x, int y, int w, int h, String label, String sub, boolean down) {
         anim[i] = Draw.approach(anim[i], down ? 1f : 0f);
         HudStyle.panel(ctx, x, y, w, h);
         if (anim[i] > 0.01f) {
             Draw.roundRect(ctx, x, y, w, h, 4, Theme.withAlpha(Theme.ACCENT, 0.55f * anim[i]));
         }
         int color = Theme.mix(Theme.TEXT_DIM, 0xFFFFFFFF, anim[i]);
-        int lw = Draw.font().getWidth(label);
+        int lw = Draw.font().width(label);
         if (sub == null) {
             Draw.text(ctx, label, x + (w - lw) / 2, y + (h - 8) / 2 + 1, color);
         } else {
             Draw.text(ctx, label, x + (w - lw) / 2, y + 4, color);
-            Draw.text(ctx, sub, x + (w - Draw.font().getWidth(sub)) / 2, y + 13, Theme.mix(Theme.TEXT_FAINT, Theme.TEXT, anim[i]));
+            Draw.text(ctx, sub, x + (w - Draw.font().width(sub)) / 2, y + 13, Theme.mix(Theme.TEXT_FAINT, Theme.TEXT, anim[i]));
         }
     }
 }

@@ -1,7 +1,7 @@
 package com.kcvisuals.mixin;
 
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -9,5 +9,5 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Mixin(OverlayTexture.class)
 public interface OverlayTextureMixin {
     @Accessor("texture")
-    NativeImageBackedTexture kcvisuals$texture();
+    DynamicTexture kcvisuals$texture();
 }

@@ -6,17 +6,17 @@ import com.kcvisuals.module.setting.BoolSetting;
 import com.kcvisuals.module.setting.ColorSetting;
 import com.kcvisuals.render.Shapes;
 import com.kcvisuals.render.WorldRender;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.GlobalPos;
-import net.minecraft.world.World;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 
 /**
  * Beam and distance label at the player's own last death point, only in the dimension where it happened. The
@@ -28,7 +28,7 @@ public class DeathMarker extends Module implements WorldRender.Renderer, WorldRe
     public final BoolSetting beam = add(new BoolSetting("beam", "Light beam", true));
     public final BoolSetting label = add(new BoolSetting("label", "Show distance", true));
 
-    private RegistryKey<World> dim;
+    private ResourceKey<Level> dim;
     private double mx, my, mz;
     private boolean recordedThisDeath;
 
@@ -37,7 +37,7 @@ public class DeathMarker extends Module implements WorldRender.Renderer, WorldRe
     }
 
     /** Sets the marker explicitly (death observed or restored). */
-    public void setMarker(RegistryKey<World> dimension, double x, double y, double z) {
+    public void setMarker(ResourceKey<Level> dimension, double x, double y, double z) {
         dim = dimension;
         mx = x;
         my = y;
@@ -49,24 +49,24 @@ public class DeathMarker extends Module implements WorldRender.Renderer, WorldRe
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || mc.world == null) {
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.level == null) {
             // Disconnected: forget the marker (it is restored from the server's lastDeathLocation on join).
             dim = null;
             recordedThisDeath = false;
             return;
         }
-        if (p.isDead()) {
+        if (p.isDeadOrDying()) {
             if (!recordedThisDeath) {
-                setMarker(mc.world.getRegistryKey(), p.getX(), p.getY(), p.getZ());
+                setMarker(mc.level.dimension(), p.getX(), p.getY(), p.getZ());
                 recordedThisDeath = true;
             }
             return;
         }
         recordedThisDeath = false;
         // Adopt vanilla's lastDeathLocation (sent on respawn/join) when we have no matching exact position.
-        Optional<GlobalPos> last = p.getLastDeathPos();
+        Optional<GlobalPos> last = p.getLastDeathLocation();
         if (last.isPresent()) {
             GlobalPos g = last.get();
             BlockPos b = g.pos();
@@ -81,7 +81,7 @@ public class DeathMarker extends Module implements WorldRender.Renderer, WorldRe
 
     @Override
     public void renderWorld(WorldRender.Frame f) {
-        if (dim == null || !dim.equals(f.mc.world.getRegistryKey())) {
+        if (dim == null || !dim.equals(f.mc.level.dimension())) {
             return;
         }
         int c = color.get();
@@ -93,20 +93,19 @@ public class DeathMarker extends Module implements WorldRender.Renderer, WorldRe
             Shapes.ring(q, x, y + 0.02f, z, 0.35f, 0.7f, c, JumpCircles.PINK, 0.6f, 0f);
         }
         if (label.get()) {
-            double dist = Math.sqrt(f.mc.player.squaredDistanceTo(mx, my, mz));
+            double dist = Math.sqrt(f.mc.player.distanceToSqr(mx, my, mz));
             String text = "Tod · " + Math.round(dist) + " m";
             double cd = Math.sqrt(x * x + (y + 2.2) * (y + 2.2) + z * z);
             float scale = (float) (0.03 * Math.max(1.0, cd / 8.0));
-            MatrixStack m = f.matrices;
-            m.push();
+            PoseStack m = f.matrices;
+            m.pushPose();
             m.translate(x, y + 2.2f, z);
-            m.multiply(f.mc.gameRenderer.getCamera().getRotation());
+            m.rotate(f.mc.gameRenderer.mainCamera().rotation());
             m.scale(scale, -scale, scale);
-            TextRenderer tr = f.mc.textRenderer;
-            float w = tr.getWidth(text);
-            tr.draw(text, -w / 2f, 0f, 0xFFFFFFFF, false, m.peek().getPositionMatrix(), f.consumers,
-                    TextRenderer.TextLayerType.NORMAL, (c & 0xFFFFFF) | 0x99000000, LightmapTextureManager.MAX_LIGHT_COORDINATE);
-            m.pop();
+            Font tr = f.mc.font;
+            float w = tr.width(text);
+            f.text(m, text, -w / 2f, 0f, 0xFFFFFFFF, false, (c & 0xFFFFFF) | 0x99000000);
+            m.popPose();
         }
     }
 }

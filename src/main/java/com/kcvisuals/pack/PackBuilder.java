@@ -40,7 +40,7 @@ public final class PackBuilder {
     private static final System.Logger LOG = System.getLogger("kcvisuals");
 
     /** Resource pack format of Minecraft 1.21.11 ({@code version.json} → {@code pack_version.resource_major}). */
-    public static final int PACK_FORMAT = 75;
+    public static final int PACK_FORMAT = 97;
     public static final String DESCRIPTION = "KC Visuals Custom";
     /** Largest single entry that is read (zip-bomb guard); bigger entries are skipped and reported. */
     static final int MAX_ENTRY_BYTES = 32 * 1024 * 1024;
@@ -279,7 +279,7 @@ public final class PackBuilder {
         open.clear();
     }
 
-    /** Writes a pack.mcmeta valid for 1.21.11 (formats from 65 on are declared via min_format/max_format). */
+    /** Writes a pack.mcmeta valid for 26.3 (resource format 97; formats from 65 on are declared via min_format/max_format). */
     public static void writeMcmeta(Path outDir) throws IOException {
         JsonObject pack = new JsonObject();
         pack.addProperty("description", DESCRIPTION);

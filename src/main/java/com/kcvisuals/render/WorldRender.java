@@ -2,18 +2,22 @@ package com.kcvisuals.render;
 
 import com.kcvisuals.KCVisuals;
 import com.kcvisuals.module.Module;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Vec3d;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Dispatches world rendering to visual modules. Hooked into {@link WorldRenderEvents#AFTER_ENTITIES}: the shared
- * entity {@link VertexConsumerProvider} is flushed by the world renderer right after this event, so everything
+ * Dispatches world rendering to visual modules. Hooked into {@link LevelRenderEvents#COLLECT_SUBMITS}: vertices the
+ * modules write are recorded by {@link DeferredBuffers} and submitted as custom geometry with the entities, so everything
  * drawn here is depth tested against terrain and entities (nothing is visible through walls).
  */
 public final class WorldRender {
@@ -24,16 +28,26 @@ public final class WorldRender {
 
     /** Implemented by modules that need a client tick while enabled. */
     public interface Ticker {
-        void tick(MinecraftClient mc);
+        void tick(Minecraft mc);
     }
 
     /** Per-frame state; one mutable instance is reused every frame. */
     public static final class Frame {
-        public MinecraftClient mc;
-        public MatrixStack matrices;
-        public VertexConsumerProvider consumers;
+        public Minecraft mc;
+        public PoseStack matrices;
+        public final DeferredBuffers consumers = new DeferredBuffers();
+        public SubmitNodeCollector collector;
         public double camX, camY, camZ;
         public float tickDelta;
+
+        /**
+         * World text at the current pose of {@code m} (replaces {@code Font.drawInBatch}, removed in 26.x). Full
+         * bright, depth tested like the rest of the frame.
+         */
+        public void text(PoseStack m, String s, float x, float y, int color, boolean shadow, int background) {
+            collector.submitText(m, x, y, FormattedCharSequence.forward(s, Style.EMPTY), shadow, Font.DisplayMode.NORMAL,
+                    LightCoordsUtil.FULL_BRIGHT, color, background, 0);
+        }
 
         /** Camera-relative float coordinate helpers. */
         public float rx(double x) {
@@ -58,7 +72,7 @@ public final class WorldRender {
 
     public static void register() {
         modules = KCVisuals.modules().all();
-        WorldRenderEvents.AFTER_ENTITIES.register(WorldRender::render);
+        LevelRenderEvents.COLLECT_SUBMITS.register(WorldRender::render);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             for (Module m : modules) {
                 if (m instanceof Ticker t && (m.enabled() || alwaysTicks(m) && !FAILED.contains(m))) {
@@ -85,20 +99,20 @@ public final class WorldRender {
     /** Marker: {@link Ticker#tick} is called even while the module is disabled. */
     public interface AlwaysTicks {}
 
-    private static void render(WorldRenderContext ctx) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.world == null) {
+    private static void render(LevelRenderContext ctx) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) {
             return;
         }
-        Vec3d cam = mc.gameRenderer.getCamera().getCameraPos();
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
         Frame f = FRAME;
         f.mc = mc;
-        f.matrices = ctx.matrices();
-        f.consumers = ctx.consumers();
+        f.matrices = new PoseStack();
+        f.collector = ctx.submitNodeCollector();
         f.camX = cam.x;
         f.camY = cam.y;
         f.camZ = cam.z;
-        f.tickDelta = mc.getRenderTickCounter().getTickProgress(true);
+        f.tickDelta = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         for (Module m : modules) {
             if (m.enabled() && m instanceof Renderer r) {
                 try {
@@ -109,5 +123,9 @@ public final class WorldRender {
                 }
             }
         }
+        f.consumers.flush(f.collector, IDENTITY);
     }
+
+    /** Modules write camera-relative coordinates under an identity pose; replay happens under the same. */
+    private static final PoseStack IDENTITY = new PoseStack();
 }

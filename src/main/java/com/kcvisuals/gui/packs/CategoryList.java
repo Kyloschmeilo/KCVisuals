@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Left column of the Packs tab: categories grouped by {@code group}, each with the number of packs offering it. */
 public class CategoryList extends ScrollPanel {
@@ -109,7 +109,7 @@ public class CategoryList extends ScrollPanel {
     }
 
     @Override
-    protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
+    protected void renderContent(GuiGraphicsExtractor ctx, int mx, int my, float delta, int top, boolean inside) {
         if (builtRevision != session.revision()) {
             rebuild();
         }
@@ -147,7 +147,7 @@ public class CategoryList extends ScrollPanel {
             }
             int count = counts.getOrDefault(c.id(), 0);
             String cnt = loaded ? String.valueOf(count) : "…";
-            int cw = Draw.font().getWidth(cnt);
+            int cw = Draw.font().width(cnt);
             int right = x + w - 12;
             boolean picked = session.selection().packFor(c.id()) != null;
             int nameMax = right - cw - 12 - (x + 10) - (picked ? 6 : 0);
@@ -173,9 +173,9 @@ public class CategoryList extends ScrollPanel {
         for (Row r : rows) {
             if (r.category() != null && cy >= r.y() && cy < r.y() + r.h()) {
                 if (r.category() != selected) {
-                    net.minecraft.client.MinecraftClient.getInstance().getSoundManager().play(
-                            net.minecraft.client.sound.PositionedSoundInstance.ui(
-                                    net.minecraft.sound.SoundEvents.UI_BUTTON_CLICK.value(), 1.2f, 0.35f));
+                    net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
+                            net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                                    net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.2f, 0.35f));
                 }
                 select(r.category());
                 return true;

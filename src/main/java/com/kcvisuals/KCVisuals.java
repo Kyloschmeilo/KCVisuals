@@ -7,11 +7,11 @@ import com.kcvisuals.hud.HudRenderer;
 import com.kcvisuals.module.ModuleManager;
 import java.io.IOException;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -69,7 +69,7 @@ public class KCVisuals implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> saveConfig());
         com.kcvisuals.pack.StartupApply.register();
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommandManager.literal("kcv").executes(ctx -> {
+                dispatcher.register(ClientCommands.literal("kcv").executes(ctx -> {
                     openMenu();
                     return 1;
                 })));
@@ -107,7 +107,7 @@ public class KCVisuals implements ClientModInitializer {
 
     /** Opens the menu on the next client tick (chat closes the current screen after a command runs). */
     public static void openMenu() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        mc.send(() -> mc.setScreen(new KCScreen(mc.currentScreen)));
+        Minecraft mc = Minecraft.getInstance();
+        mc.schedule(() -> mc.gui.setScreen(new KCScreen(mc.gui.screen())));
     }
 }

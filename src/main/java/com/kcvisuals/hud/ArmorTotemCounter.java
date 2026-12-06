@@ -4,11 +4,11 @@ import com.kcvisuals.gui.Theme;
 import com.kcvisuals.gui.widget.Draw;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Totems of undying (inventory + off hand) and the worn armour with remaining durability. */
 public final class ArmorTotemCounter extends HudElement {
@@ -29,7 +29,7 @@ public final class ArmorTotemCounter extends HudElement {
     @Override
     public void prepare(boolean preview) {
         rows.clear();
-        PlayerEntity p = mc().player;
+        Player p = mc().player;
         if (preview || p == null) {
             rows.add(new Row(new ItemStack(Items.TOTEM_OF_UNDYING), "x3", Theme.TEXT));
             ItemStack[] sample = {
@@ -43,22 +43,22 @@ public final class ArmorTotemCounter extends HudElement {
             return;
         }
         int totems = 0;
-        for (ItemStack s : p.getInventory().getMainStacks()) {
-            if (s.isOf(Items.TOTEM_OF_UNDYING)) {
+        for (ItemStack s : p.getInventory().getNonEquipmentItems()) {
+            if (s.is(Items.TOTEM_OF_UNDYING)) {
                 totems += s.getCount();
             }
         }
-        ItemStack off = p.getEquippedStack(EquipmentSlot.OFFHAND);
-        if (off.isOf(Items.TOTEM_OF_UNDYING)) {
+        ItemStack off = p.getItemBySlot(EquipmentSlot.OFFHAND);
+        if (off.is(Items.TOTEM_OF_UNDYING)) {
             totems += off.getCount();
         }
         rows.add(new Row(new ItemStack(Items.TOTEM_OF_UNDYING), "x" + totems, totems == 0 ? Theme.TEXT_FAINT : Theme.TEXT));
         for (EquipmentSlot slot : ARMOR) {
-            ItemStack s = p.getEquippedStack(slot);
+            ItemStack s = p.getItemBySlot(slot);
             if (s.isEmpty()) {
                 continue;
             }
-            int pct = s.isDamageable() ? Math.round(100f * (s.getMaxDamage() - s.getDamage()) / s.getMaxDamage()) : 100;
+            int pct = s.isDamageableItem() ? Math.round(100f * (s.getMaxDamage() - s.getDamageValue()) / s.getMaxDamage()) : 100;
             rows.add(new Row(s, pct + "%", durabilityColor(pct)));
         }
     }
@@ -88,11 +88,11 @@ public final class ArmorTotemCounter extends HudElement {
     }
 
     @Override
-    public void render(DrawContext ctx, int x, int y, boolean preview) {
+    public void render(GuiGraphicsExtractor ctx, int x, int y, boolean preview) {
         HudStyle.panel(ctx, x, y, W, rows.size() * ROW_H + 4);
         int ry = y + 2;
         for (Row r : rows) {
-            ctx.drawItem(r.stack(), x + 4, ry + 1);
+            ctx.item(r.stack(), x + 4, ry + 1);
             Draw.text(ctx, r.text(), x + 24, ry + (ROW_H - 8) / 2 + 1, r.color());
             ry += ROW_H;
         }

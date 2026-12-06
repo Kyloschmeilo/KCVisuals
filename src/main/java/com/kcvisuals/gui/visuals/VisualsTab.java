@@ -9,7 +9,6 @@ import com.kcvisuals.gui.widget.Button;
 import com.kcvisuals.module.visual.EnchantGlint;
 import com.kcvisuals.pack.Category;
 import com.kcvisuals.pack.PackIndex;
-import net.minecraft.client.MinecraftClient;
 import com.kcvisuals.gui.Theme;
 import com.kcvisuals.gui.widget.ColorPicker;
 import com.kcvisuals.gui.widget.Draw;
@@ -30,7 +29,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Visuals tab: one card per module (name, description, on/off switch); clicking a card expands its settings. */
 public class VisualsTab implements TabPanel {
@@ -107,7 +107,7 @@ public class VisualsTab implements TabPanel {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (order.isEmpty()) {
             Draw.textCentered(ctx, "No modules yet", x + w / 2, y + h / 2 - 4, Theme.TEXT_FAINT);
             return;
@@ -200,7 +200,7 @@ public class VisualsTab implements TabPanel {
         }
 
         @Override
-        protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
+        protected void renderContent(GuiGraphicsExtractor ctx, int mx, int my, float delta, int top, boolean inside) {
             layout(top);
             int cw = w - 8;
             Draw.roundRect(ctx, x, top, cw, ROW_H + 8 + (accent.isExpanded() ? ColorPicker.EXPANDED_H + 4 : 0), 6,
@@ -320,7 +320,7 @@ public class VisualsTab implements TabPanel {
             }
         }
 
-        void render(DrawContext ctx, int mx, int my, float delta) {
+        void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
             expandAnim = Draw.approach(expandAnim, expanded ? 1f : 0f);
             if (Math.abs(expandAnim - (expanded ? 1f : 0f)) < 0.01f) {
                 expandAnim = expanded ? 1f : 0f;
@@ -357,7 +357,7 @@ public class VisualsTab implements TabPanel {
             }
         }
 
-        private void drawChevron(DrawContext ctx, int px, int py, float t) {
+        private void drawChevron(GuiGraphicsExtractor ctx, int px, int py, float t) {
             int c = Theme.TEXT_DIM;
             for (int i = 0; i < 3; i++) {
                 if (t < 0.5f) { // pointing right
@@ -395,7 +395,7 @@ public class VisualsTab implements TabPanel {
 
     /** The pack session of the open KC Visuals menu (shared with the Packs tab), or null outside it. */
     private static PackSession packSession() {
-        return MinecraftClient.getInstance().currentScreen instanceof KCScreen k ? k.packSession() : null;
+        return Minecraft.getInstance().gui.screen() instanceof KCScreen k ? k.packSession() : null;
     }
 
     /**
@@ -436,7 +436,7 @@ public class VisualsTab implements TabPanel {
         }
 
         @Override
-        public void render(DrawContext ctx, int mx, int my, float delta) {
+        public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
             PackSession s = packSession();
             if (s == null) {
                 return;
@@ -449,7 +449,7 @@ public class VisualsTab implements TabPanel {
             int ty = y + (ROW_H - 8) / 2 + 1;
             Draw.text(ctx, "Glint pack", x + 6, ty, Theme.TEXT);
             String v = Draw.ellipsize(currentLabel(s), Math.max(40, w / 2));
-            int pw = Draw.font().getWidth(v) + 16;
+            int pw = Draw.font().width(v) + 16;
             int px = x + w - pw - 6;
             Draw.roundRect(ctx, px, y + 3, pw, ROW_H - 6, 4, Theme.withAlpha(Theme.ACCENT, open ? 0.45f : 0.25f));
             Draw.text(ctx, v, px + 8, ty, 0xFFFFFFFF);
@@ -508,7 +508,7 @@ public class VisualsTab implements TabPanel {
         }
 
         @Override
-        public void render(DrawContext ctx, int mx, int my, float delta) {
+        public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
             boolean over = updateHover(mx, my) && my < y + ROW_H;
             if (over && hoverAnim > 0.01f) {
                 Draw.roundRect(ctx, x, y, w, ROW_H, 4, Theme.withAlpha(Theme.SURFACE_HOVER, hoverAnim));
@@ -516,7 +516,7 @@ public class VisualsTab implements TabPanel {
             int ty = y + (ROW_H - 8) / 2 + 1;
             Draw.text(ctx, setting.name(), x + 6, ty, Theme.TEXT);
             String v = setting.get();
-            int vw = Draw.font().getWidth(v);
+            int vw = Draw.font().width(v);
             int pw = vw + 16;
             int px = x + w - pw - 6;
             Draw.roundRect(ctx, px, y + 3, pw, ROW_H - 6, 4, Theme.withAlpha(Theme.ACCENT, open ? 0.45f : 0.25f));

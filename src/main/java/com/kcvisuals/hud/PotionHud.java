@@ -5,12 +5,12 @@ import com.kcvisuals.gui.widget.Draw;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.hud.InGameHud;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.util.StringHelper;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.StringUtil;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 
 /** Active status effects with icon, name + level and remaining time. */
 public final class PotionHud extends HudElement {
@@ -23,7 +23,7 @@ public final class PotionHud extends HudElement {
         super("potions", "Status Effects", "Effects with icon and remaining time");
     }
 
-    private final List<StatusEffectInstance> list = new ArrayList<>();
+    private final List<MobEffectInstance> list = new ArrayList<>();
     private final List<String> labels = new ArrayList<>();
     private final List<String> times = new ArrayList<>();
     private int width = 60;
@@ -34,11 +34,11 @@ public final class PotionHud extends HudElement {
         labels.clear();
         times.clear();
         int max = 40;
-        for (StatusEffectInstance e : list) {
+        for (MobEffectInstance e : list) {
             String l = label(e), t = time(e);
             labels.add(l);
             times.add(t);
-            max = Math.max(max, Math.max(Draw.font().getWidth(l), Draw.font().getWidth(t)));
+            max = Math.max(max, Math.max(Draw.font().width(l), Draw.font().width(t)));
         }
         width = PAD + ICON + 5 + max + PAD + 2;
     }
@@ -53,17 +53,17 @@ public final class PotionHud extends HudElement {
     private void fill(boolean preview) {
         list.clear();
         if (preview || mc().player == null) {
-            list.add(new StatusEffectInstance(StatusEffects.SPEED, 20 * 92, 1));
-            list.add(new StatusEffectInstance(StatusEffects.STRENGTH, 20 * 45, 0));
-            list.add(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 20 * 8, 0));
+            list.add(new MobEffectInstance(MobEffects.SPEED, 20 * 92, 1));
+            list.add(new MobEffectInstance(MobEffects.STRENGTH, 20 * 45, 0));
+            list.add(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 8, 0));
         } else {
-            list.addAll(mc().player.getStatusEffects());
-            list.sort(Comparator.comparingInt(e -> e.isInfinite() ? Integer.MAX_VALUE : e.getDuration()));
+            list.addAll(mc().player.getActiveEffects());
+            list.sort(Comparator.comparingInt(e -> e.isInfiniteDuration() ? Integer.MAX_VALUE : e.getDuration()));
         }
     }
 
-    private static String label(StatusEffectInstance e) {
-        String n = e.getEffectType().value().getName().getString();
+    private static String label(MobEffectInstance e) {
+        String n = e.getEffect().value().getDisplayName().getString();
         int lvl = e.getAmplifier() + 1;
         if (lvl > 1) {
             n += " " + (lvl < ROMAN.length ? ROMAN[lvl] : String.valueOf(lvl));
@@ -71,8 +71,8 @@ public final class PotionHud extends HudElement {
         return n;
     }
 
-    private static String time(StatusEffectInstance e) {
-        return e.isInfinite() ? "**:**" : StringHelper.formatTicks(e.getDuration(), 20f);
+    private static String time(MobEffectInstance e) {
+        return e.isInfiniteDuration() ? "**:**" : StringUtil.formatTickDuration(e.getDuration(), 20f);
     }
 
     @Override
@@ -91,15 +91,15 @@ public final class PotionHud extends HudElement {
     }
 
     @Override
-    public void render(DrawContext ctx, int x, int y, boolean preview) {
+    public void render(GuiGraphicsExtractor ctx, int x, int y, boolean preview) {
         int w = width;
         HudStyle.panel(ctx, x, y, w, list.size() * ROW_H + 2);
         int ry = y + 1;
         for (int i = 0; i < list.size(); i++) {
-            StatusEffectInstance e = list.get(i);
-            ctx.drawGuiTexture(RenderPipelines.GUI_TEXTURED, InGameHud.getEffectTexture(e.getEffectType()),
+            MobEffectInstance e = list.get(i);
+            ctx.blitSprite(RenderPipelines.GUI_TEXTURED, net.minecraft.client.gui.Hud.getMobEffectSprite(e.getEffect()),
                     x + PAD, ry + (ROW_H - ICON) / 2, ICON, ICON);
-            boolean low = !e.isInfinite() && e.getDuration() < 20 * 10;
+            boolean low = !e.isInfiniteDuration() && e.getDuration() < 20 * 10;
             Draw.text(ctx, labels.get(i), x + PAD + ICON + 5, ry + 4, Theme.TEXT);
             Draw.text(ctx, times.get(i), x + PAD + ICON + 5, ry + 13, low ? Theme.WARNING : Theme.TEXT_DIM);
             ry += ROW_H;

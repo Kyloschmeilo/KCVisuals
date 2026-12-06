@@ -3,7 +3,7 @@ package com.kcvisuals.gui.widget;
 import com.kcvisuals.gui.Theme;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Horizontal slider: label + formatted value on top, track below. Snaps to {@code step} when step > 0. */
 public class Slider extends Widget {
@@ -61,14 +61,14 @@ public class Slider extends Widget {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (!visible) {
             return;
         }
         updateHover(mx, my);
         Draw.text(ctx, label, x + 6, y + 2, enabled ? Theme.TEXT : Theme.TEXT_FAINT);
         String v = format.apply(value);
-        Draw.text(ctx, v, x + w - 6 - Draw.font().getWidth(v), y + 2, Theme.TEXT_DIM);
+        Draw.text(ctx, v, x + w - 6 - Draw.font().width(v), y + 2, Theme.TEXT_DIM);
         double frac = max > min ? (value - min) / (max - min) : 0;
         int tx = trackX(), tw = trackW(), ty = trackY();
         Draw.roundRect(ctx, tx, ty, tw, 3, 1, Theme.BORDER);

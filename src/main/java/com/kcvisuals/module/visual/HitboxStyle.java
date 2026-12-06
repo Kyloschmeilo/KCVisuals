@@ -4,7 +4,7 @@ import com.kcvisuals.gui.Theme;
 import com.kcvisuals.module.Module;
 import com.kcvisuals.module.setting.ColorSetting;
 import com.kcvisuals.module.setting.NumberSetting;
-import net.minecraft.client.render.DrawStyle;
+import net.minecraft.gizmos.GizmoStyle;
 
 /**
  * Colour and line width for the vanilla F3+B hitboxes. Has no effect unless vanilla draws them; the box geometry is
@@ -28,11 +28,11 @@ public class HitboxStyle extends Module {
     }
 
     /** Same box, new stroke: the main box gets the colour, every box gets the width. */
-    public DrawStyle restyle(DrawStyle s) {
+    public GizmoStyle restyle(GizmoStyle s) {
         if (!s.hasStroke()) {
             return s;
         }
         int stroke = s.stroke() == VANILLA_BOX ? color.get() : s.stroke();
-        return new DrawStyle(stroke, width.getFloat(), s.fill());
+        return new GizmoStyle(stroke, width.getFloat(), s.fill());
     }
 }

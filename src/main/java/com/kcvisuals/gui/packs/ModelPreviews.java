@@ -9,6 +9,7 @@ import com.kcvisuals.preview.ItemDefinitions;
 import com.kcvisuals.preview.ModelResolver;
 import com.kcvisuals.preview.ResolvedModel;
 import com.kcvisuals.preview.Scene;
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -16,11 +17,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.resource.InputSupplier;
-import net.minecraft.resource.ResourceType;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.IoSupplier;
 
 /**
  * Model previews for one pack (or Vanilla), read on the preview worker: every model, item definition and texture is
@@ -188,7 +188,7 @@ final class ModelPreviews {
             for (int y = 0; y < size[1]; y++) {
                 int sy = f[1] + (int) ((long) y * f[3] / size[1]);
                 for (int x = 0; x < size[0]; x++) {
-                    out.set(x, y, img.getColorArgb(f[0] + (int) ((long) x * f[2] / size[0]), sy));
+                    out.set(x, y, img.getPixel(f[0] + (int) ((long) x * f[2] / size[0]), sy));
                 }
             }
             return out;
@@ -231,9 +231,9 @@ final class ModelPreviews {
             return null;
         }
         try {
-            Identifier id = Identifier.of(outPath.substring("assets/".length(), slash), outPath.substring(slash + 1));
-            InputSupplier<InputStream> in = MinecraftClient.getInstance().getDefaultResourcePack()
-                    .open(ResourceType.CLIENT_RESOURCES, id);
+            Identifier id = Identifier.fromNamespaceAndPath(outPath.substring("assets/".length(), slash), outPath.substring(slash + 1));
+            IoSupplier<InputStream> in = Minecraft.getInstance().getVanillaPackResources().fullResources()
+                    .getResource(PackType.CLIENT_RESOURCES, id);
             if (in == null) {
                 return null;
             }

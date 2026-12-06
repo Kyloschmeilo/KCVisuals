@@ -3,9 +3,9 @@ package com.kcvisuals.module.visual;
 import com.kcvisuals.module.Module;
 import com.kcvisuals.module.setting.NumberSetting;
 import com.kcvisuals.render.ScreenMath;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Arm;
-import net.minecraft.util.math.RotationAxis;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * First-person hand/item placement (see HeldItemRendererMixin): per-hand offset in view space, item scale and
@@ -41,8 +41,8 @@ public class CustomHand extends Module {
     }
 
     /** View-space offset, applied before vanilla's hand transforms. */
-    public void applyOffset(MatrixStack matrices, boolean mainHand, Arm arm) {
-        float side = arm == Arm.RIGHT ? 1f : -1f;
+    public void applyOffset(PoseStack matrices, boolean mainHand, HumanoidArm arm) {
+        float side = arm == HumanoidArm.RIGHT ? 1f : -1f;
         if (mainHand) {
             matrices.translate(side * mainX.getFloat(), mainY.getFloat(), mainZ.getFloat());
         } else {
@@ -51,16 +51,16 @@ public class CustomHand extends Module {
     }
 
     /** Rotation and scale around the item, applied right before the item model is drawn. */
-    public void applyItemTransform(MatrixStack matrices, Arm arm) {
-        float side = arm == Arm.RIGHT ? 1f : -1f;
+    public void applyItemTransform(PoseStack matrices, HumanoidArm arm) {
+        float side = arm == HumanoidArm.RIGHT ? 1f : -1f;
         if (rotX.get() != 0) {
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(rotX.getFloat()));
+            matrices.rotate(Axis.XP.rotationDegrees(rotX.getFloat()));
         }
         if (rotY.get() != 0) {
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * rotY.getFloat()));
+            matrices.rotate(Axis.YP.rotationDegrees(side * rotY.getFloat()));
         }
         if (rotZ.get() != 0) {
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * rotZ.getFloat()));
+            matrices.rotate(Axis.ZP.rotationDegrees(side * rotZ.getFloat()));
         }
         float s = scale.getFloat();
         matrices.scale(s, s, s);

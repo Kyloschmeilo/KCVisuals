@@ -3,13 +3,13 @@ package com.kcvisuals.module.visual;
 import com.kcvisuals.module.Module;
 import com.kcvisuals.module.setting.BoolSetting;
 import com.kcvisuals.render.oldanim.OldPose;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ShieldItem;
-import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.RotationAxis;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
 import org.joml.Vector3f;
 
 /**
@@ -37,34 +37,34 @@ public class OldAnimations extends Module {
     }
 
     private static boolean isSword(ItemStack stack) {
-        return stack.isIn(ItemTags.SWORDS);
+        return stack.is(ItemTags.SWORDS);
     }
 
     /** Swords and tools that use the flat "handheld" model; spears have their own pose and are left alone. */
     private static boolean isHandheldTool(ItemStack stack) {
-        return stack.isIn(ItemTags.SWORDS) || stack.isIn(ItemTags.AXES) || stack.isIn(ItemTags.PICKAXES)
-                || stack.isIn(ItemTags.SHOVELS) || stack.isIn(ItemTags.HOES);
+        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES)
+                || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES);
     }
 
     /**
      * True while a shield is actually raised in the off hand and the main hand holds a sword (and the module's
      * block-hit toggle is on). An empty off hand, or a non-shield item in use, never matches.
      */
-    public boolean blockPoseActive(AbstractClientPlayerEntity player) {
-        return blockHit.get() && player.isUsingItem() && player.getActiveHand() == Hand.OFF_HAND
-                && player.getActiveItem().getItem() instanceof ShieldItem && isSword(player.getMainHandStack());
+    public boolean blockPoseActive(AbstractClientPlayer player) {
+        return blockHit.get() && player.isUsingItem() && player.getUsedItemHand() == InteractionHand.OFF_HAND
+                && player.getUseItem().getItem() instanceof ShieldItem && isSword(player.getMainHandItem());
     }
 
     /** Applies the old pose to the matrix stack right before an item is drawn. Both transforms are view-space no-ops otherwise. */
-    public void applyPose(AbstractClientPlayerEntity player, Hand hand, ItemStack item, int side, MatrixStack matrices) {
-        if (hand == Hand.MAIN_HAND && blockPoseActive(player) && isSword(item)) {
+    public void applyPose(AbstractClientPlayer player, InteractionHand hand, ItemStack item, int side, PoseStack matrices) {
+        if (hand == InteractionHand.MAIN_HAND && blockPoseActive(player) && isSword(item)) {
             matrices.translate(side * OldPose.BLOCK_TX, OldPose.BLOCK_TY, OldPose.BLOCK_TZ);
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(OldPose.BLOCK_ROT_X));
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * OldPose.BLOCK_ROT_Y));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * OldPose.BLOCK_ROT_Z));
+            matrices.rotate(Axis.XP.rotationDegrees(OldPose.BLOCK_ROT_X));
+            matrices.rotate(Axis.YP.rotationDegrees(side * OldPose.BLOCK_ROT_Y));
+            matrices.rotate(Axis.ZP.rotationDegrees(side * OldPose.BLOCK_ROT_Z));
             return;
         }
-        boolean usingThisHand = player.isUsingItem() && player.getActiveHand() == hand;
+        boolean usingThisHand = player.isUsingItem() && player.getUsedItemHand() == hand;
         if (oldPose.get() && !usingThisHand && isHandheldTool(item)) {
             Vector3f c = OldPose.correction(side);
             matrices.translate(c.x, c.y, c.z);

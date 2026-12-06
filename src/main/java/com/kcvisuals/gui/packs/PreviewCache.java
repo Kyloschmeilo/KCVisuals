@@ -7,6 +7,7 @@ import com.kcvisuals.pack.PackIndex;
 import com.kcvisuals.pack.PackSource;
 import com.kcvisuals.preview.ArgbImage;
 import com.kcvisuals.preview.Scene;
+import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -19,12 +20,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.resource.InputSupplier;
-import net.minecraft.resource.ResourceType;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.IoSupplier;
 
 /**
  * Preview textures for (pack, category, view) triples. Reading, PNG decoding and model rendering happen on one
@@ -193,7 +193,7 @@ public final class PreviewCache {
                 KCVisuals.LOGGER.debug("Hover strip failed for {} / {}: {}", packId, c.id(), ex.toString());
                 return;
             }
-            MinecraftClient.getInstance().execute(() -> {
+            Minecraft.getInstance().execute(() -> {
                 if (gen != generation || target != hover) {
                     img.close();
                     return;
@@ -210,9 +210,9 @@ public final class PreviewCache {
         if (hover == null) {
             return;
         }
-        var tm = MinecraftClient.getInstance().getTextureManager();
+        var tm = Minecraft.getInstance().getTextureManager();
         for (Strip s : hover.strips.values()) {
-            tm.destroyTexture(s.id());
+            tm.release(s.id());
             registered.remove(s.id());
         }
         hover = null;
@@ -228,7 +228,7 @@ public final class PreviewCache {
             if (model != null) {
                 NativeImage rendered = toNative(model.image());
                 boolean is3d = model.scene() != null;
-                MinecraftClient.getInstance().execute(() -> upload(gen, entry, rendered, is3d));
+                Minecraft.getInstance().execute(() -> upload(gen, entry, rendered, is3d));
                 return;
             }
             if (view == View.PLACED) {
@@ -268,7 +268,7 @@ public final class PreviewCache {
             return;
         }
         NativeImage finalImg = img;
-        MinecraftClient.getInstance().execute(() -> upload(gen, entry, finalImg, false));
+        Minecraft.getInstance().execute(() -> upload(gen, entry, finalImg, false));
     }
 
     /** Model-based preview, or null to use the 2D texture preview. Worker thread. */
@@ -307,9 +307,9 @@ public final class PreviewCache {
 
     /** Uploads {@code img} as a new texture owned by this cache. Render thread. */
     private Identifier register(NativeImage img) {
-        Identifier id = Identifier.of(KCVisuals.MOD_ID, "preview/" + NEXT_ID.incrementAndGet());
-        NativeImageBackedTexture tex = new NativeImageBackedTexture(() -> "KC Visuals preview " + id, img);
-        MinecraftClient.getInstance().getTextureManager().registerTexture(id, tex);
+        Identifier id = Identifier.fromNamespaceAndPath(KCVisuals.MOD_ID, "preview/" + NEXT_ID.incrementAndGet());
+        DynamicTexture tex = new DynamicTexture(() -> "KC Visuals preview " + id, img);
+        Minecraft.getInstance().getTextureManager().register(id, tex);
         registered.add(id);
         return id;
     }
@@ -319,7 +319,7 @@ public final class PreviewCache {
         try {
             for (int y = 0; y < src.height(); y++) {
                 for (int x = 0; x < src.width(); x++) {
-                    out.setColorArgb(x, y, src.get(x, y));
+                    out.setPixel(x, y, src.get(x, y));
                 }
             }
             return out;
@@ -341,8 +341,8 @@ public final class PreviewCache {
 
     private Raw readRaw(String packId, Category c) throws IOException {
         if (VANILLA.equals(packId)) {
-            InputSupplier<InputStream> in = MinecraftClient.getInstance().getDefaultResourcePack()
-                    .open(ResourceType.CLIENT_RESOURCES, Identifier.ofVanilla(c.previewPath()));
+            IoSupplier<InputStream> in = Minecraft.getInstance().getVanillaPackResources().fullResources()
+                    .getResource(PackType.CLIENT_RESOURCES, Identifier.withDefaultNamespace(c.previewPath()));
             if (in == null) {
                 return null;
             }
@@ -408,7 +408,7 @@ public final class PreviewCache {
                 int sy = f[1] + (int) ((long) y * f[3] / size[1]);
                 for (int x = 0; x < size[0]; x++) {
                     int sx = f[0] + (int) ((long) x * f[2] / size[0]);
-                    out.setColorArgb(x, y, src.getColorArgb(sx, sy));
+                    out.setPixel(x, y, src.getPixel(sx, sy));
                 }
             }
             src.close();
@@ -427,9 +427,9 @@ public final class PreviewCache {
         generation++;
         entries.clear();
         hover = null;
-        var tm = MinecraftClient.getInstance().getTextureManager();
+        var tm = Minecraft.getInstance().getTextureManager();
         for (Identifier id : registered) {
-            tm.destroyTexture(id);
+            tm.release(id);
         }
         registered.clear();
         WORKER.execute(() -> {

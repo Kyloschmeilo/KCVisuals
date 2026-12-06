@@ -8,9 +8,9 @@ import com.kcvisuals.gui.widget.TextField;
 import com.kcvisuals.pack.Category;
 import com.kcvisuals.pack.PackIndex;
 import java.util.List;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Packs tab: search + actions on top, categories on the left, pack tiles for the selected category on the right.
@@ -83,7 +83,7 @@ public class PacksTab implements TabPanel {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         session.ensureLoaded();
         apply.enabled = session.index() != null && !session.isApplying();
         apply.label(session.isApplying() ? "Applying…" : "Apply");
@@ -122,15 +122,15 @@ public class PacksTab implements TabPanel {
         }
     }
 
-    private void drawGridHeader(DrawContext ctx) {
+    private void drawGridHeader(GuiGraphicsExtractor ctx) {
         Category c = categories.selected();
         if (c == null) {
             return;
         }
         int hx = gridCardX + 10;
         int hy = gridCardY + 9;
-        ctx.drawText(Draw.font(), c.displayName(), hx, hy, Theme.TEXT, false);
-        int nameW = Draw.font().getWidth(c.displayName());
+        ctx.text(Draw.font(), c.displayName(), hx, hy, Theme.TEXT, false);
+        int nameW = Draw.font().width(c.displayName());
         int n = grid.matchingPacks();
         String count = n == 1 ? "1 Pack" : n + " Packs";
         Draw.text(ctx, count, hx + nameW + 8, hy, Theme.TEXT_FAINT);
@@ -141,19 +141,19 @@ public class PacksTab implements TabPanel {
             pickName = info == null ? pick : PackNames.clean(info.displayName());
         }
         int right = gridCardX + gridCardW - 10;
-        int avail = right - (hx + nameW + 8 + Draw.font().getWidth(count) + 12);
+        int avail = right - (hx + nameW + 8 + Draw.font().width(count) + 12);
         String label = Draw.ellipsize(pickName, Math.max(20, avail - 8));
-        int lw = Draw.font().getWidth(label);
+        int lw = Draw.font().width(label);
         int lx = right - lw;
         Draw.roundRect(ctx, lx - 6, hy - 4, lw + 12, 15, 7, Theme.withAlpha(Theme.ACCENT, pick != null ? 0.28f : 0.10f));
         Draw.text(ctx, label, lx, hy, pick != null ? 0xFFFFFFFF : Theme.TEXT_DIM);
         Draw.hairline(ctx, gridCardX + 8, gridCardX + gridCardW - 8, gridCardY + 22, Theme.BORDER);
     }
 
-    private void drawLoading(DrawContext ctx) {
+    private void drawLoading(GuiGraphicsExtractor ctx) {
         int cx = gridCardX + gridCardW / 2;
         int cy = gridCardY + gridCardH / 2;
-        long t = Util.getMeasuringTimeMs();
+        long t = Util.getMillis();
         for (int i = 0; i < 3; i++) {
             float phase = (float) Math.sin(t / 160.0 - i * 0.8);
             int size = 4 + Math.round(Math.max(0, phase) * 2);
@@ -205,13 +205,13 @@ public class PacksTab implements TabPanel {
         if (search.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
-        boolean ctrl = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
-        if (ctrl && keyCode == GLFW.GLFW_KEY_F) {
+        boolean ctrl = (modifiers & InputConstants.MOD_CONTROL) != 0;
+        if (ctrl && keyCode == InputConstants.KEY_F) {
             search.setFocused(true);
             return true;
         }
-        if (session.index() != null && (keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_DOWN)) {
-            categories.move(keyCode == GLFW.GLFW_KEY_UP ? -1 : 1);
+        if (session.index() != null && (keyCode == InputConstants.KEY_UP || keyCode == InputConstants.KEY_DOWN)) {
+            categories.move(keyCode == InputConstants.KEY_UP ? -1 : 1);
             return true;
         }
         return false;

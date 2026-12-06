@@ -1,14 +1,14 @@
 package com.kcvisuals.render;
 
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 /**
  * Camera-relative world primitives. All coordinates passed in are already relative to the camera (the world render
  * events draw with an identity pose; the view rotation is applied by the pipeline).
- * Filled shapes use {@link RenderLayers#debugQuads()} (POSITION_COLOR, translucent blend, depth test on, no depth
- * write, no culling); lines use {@link RenderLayers#linesTranslucent()} (per-vertex line width, depth tested).
+ * Filled shapes use {@link RenderTypes#debugQuads()} (POSITION_COLOR, translucent blend, depth test on, no depth
+ * write, no culling); lines use {@link RenderTypes#linesTranslucent()} (per-vertex line width, depth tested).
  */
 public final class Shapes {
     public static final int SEGMENTS = 64;
@@ -25,12 +25,12 @@ public final class Shapes {
 
     private Shapes() {}
 
-    public static RenderLayer quads() {
-        return RenderLayers.debugQuads();
+    public static RenderType quads() {
+        return RenderTypes.debugQuads();
     }
 
-    public static RenderLayer lines() {
-        return RenderLayers.linesTranslucent();
+    public static RenderType lines() {
+        return RenderTypes.linesTranslucent();
     }
 
     /** Linear ARGB interpolation. */
@@ -62,10 +62,10 @@ public final class Shapes {
         for (int i = 0; i < SEGMENTS; i++) {
             int c0 = lerpColor(colorA, colorB, gradientT(i));
             int c1 = lerpColor(colorA, colorB, gradientT(i + 1));
-            vc.vertex(cx + COS[i] * rIn, cy, cz + SIN[i] * rIn).color(alpha(c0, alphaIn));
-            vc.vertex(cx + COS[i] * rOut, cy, cz + SIN[i] * rOut).color(alpha(c0, alphaOut));
-            vc.vertex(cx + COS[i + 1] * rOut, cy, cz + SIN[i + 1] * rOut).color(alpha(c1, alphaOut));
-            vc.vertex(cx + COS[i + 1] * rIn, cy, cz + SIN[i + 1] * rIn).color(alpha(c1, alphaIn));
+            vc.addVertex(cx + COS[i] * rIn, cy, cz + SIN[i] * rIn).setColor(alpha(c0, alphaIn));
+            vc.addVertex(cx + COS[i] * rOut, cy, cz + SIN[i] * rOut).setColor(alpha(c0, alphaOut));
+            vc.addVertex(cx + COS[i + 1] * rOut, cy, cz + SIN[i + 1] * rOut).setColor(alpha(c1, alphaOut));
+            vc.addVertex(cx + COS[i + 1] * rIn, cy, cz + SIN[i + 1] * rIn).setColor(alpha(c1, alphaIn));
         }
     }
 
@@ -77,10 +77,10 @@ public final class Shapes {
                                  float rIn, float rOut, int colorIn, int colorOut) {
         for (int i = 0; i < SEGMENTS; i++) {
             float c0 = COS[i], s0 = SIN[i], c1 = COS[i + 1], s1 = SIN[i + 1];
-            vc.vertex(cx + (ux * c0 + vx * s0) * rIn, cy + (uy * c0 + vy * s0) * rIn, cz + (uz * c0 + vz * s0) * rIn).color(colorIn);
-            vc.vertex(cx + (ux * c0 + vx * s0) * rOut, cy + (uy * c0 + vy * s0) * rOut, cz + (uz * c0 + vz * s0) * rOut).color(colorOut);
-            vc.vertex(cx + (ux * c1 + vx * s1) * rOut, cy + (uy * c1 + vy * s1) * rOut, cz + (uz * c1 + vz * s1) * rOut).color(colorOut);
-            vc.vertex(cx + (ux * c1 + vx * s1) * rIn, cy + (uy * c1 + vy * s1) * rIn, cz + (uz * c1 + vz * s1) * rIn).color(colorIn);
+            vc.addVertex(cx + (ux * c0 + vx * s0) * rIn, cy + (uy * c0 + vy * s0) * rIn, cz + (uz * c0 + vz * s0) * rIn).setColor(colorIn);
+            vc.addVertex(cx + (ux * c0 + vx * s0) * rOut, cy + (uy * c0 + vy * s0) * rOut, cz + (uz * c0 + vz * s0) * rOut).setColor(colorOut);
+            vc.addVertex(cx + (ux * c1 + vx * s1) * rOut, cy + (uy * c1 + vy * s1) * rOut, cz + (uz * c1 + vz * s1) * rOut).setColor(colorOut);
+            vc.addVertex(cx + (ux * c1 + vx * s1) * rIn, cy + (uy * c1 + vy * s1) * rIn, cz + (uz * c1 + vz * s1) * rIn).setColor(colorIn);
         }
     }
 
@@ -92,10 +92,10 @@ public final class Shapes {
             int c0 = lerpColor(colorA, colorB, gradientT(i));
             int c1 = lerpColor(colorA, colorB, gradientT(i + 1));
             int ca = alpha(lerpColor(colorA, colorB, 0.5f), apexAlpha);
-            vc.vertex(cx, ay, cz).color(ca);
-            vc.vertex(cx + COS[i] * radius, baseY, cz + SIN[i] * radius).color(c0);
-            vc.vertex(cx + COS[i + 1] * radius, baseY, cz + SIN[i + 1] * radius).color(c1);
-            vc.vertex(cx, ay, cz).color(ca);
+            vc.addVertex(cx, ay, cz).setColor(ca);
+            vc.addVertex(cx + COS[i] * radius, baseY, cz + SIN[i] * radius).setColor(c0);
+            vc.addVertex(cx + COS[i + 1] * radius, baseY, cz + SIN[i + 1] * radius).setColor(c1);
+            vc.addVertex(cx, ay, cz).setColor(ca);
         }
     }
 
@@ -105,8 +105,8 @@ public final class Shapes {
             float dx = (COS[i + 1] - COS[i]) * r, dz = (SIN[i + 1] - SIN[i]) * r;
             float len = (float) Math.sqrt(dx * dx + dz * dz);
             float nx = dx / len, nz = dz / len;
-            vc.vertex(cx + COS[i] * r, cy, cz + SIN[i] * r).color(lerpColor(colorA, colorB, gradientT(i))).normal(nx, 0, nz).lineWidth(width);
-            vc.vertex(cx + COS[i + 1] * r, cy, cz + SIN[i + 1] * r).color(lerpColor(colorA, colorB, gradientT(i + 1))).normal(nx, 0, nz).lineWidth(width);
+            vc.addVertex(cx + COS[i] * r, cy, cz + SIN[i] * r).setColor(lerpColor(colorA, colorB, gradientT(i))).setNormal(nx, 0, nz).setLineWidth(width);
+            vc.addVertex(cx + COS[i + 1] * r, cy, cz + SIN[i + 1] * r).setColor(lerpColor(colorA, colorB, gradientT(i + 1))).setNormal(nx, 0, nz).setLineWidth(width);
         }
     }
 
@@ -121,8 +121,8 @@ public final class Shapes {
         dx /= len;
         dy /= len;
         dz /= len;
-        vc.vertex(x0, y0, z0).color(c0).normal(dx, dy, dz).lineWidth(width);
-        vc.vertex(x1, y1, z1).color(c1).normal(dx, dy, dz).lineWidth(width);
+        vc.addVertex(x0, y0, z0).setColor(c0).setNormal(dx, dy, dz).setLineWidth(width);
+        vc.addVertex(x1, y1, z1).setColor(c1).setNormal(dx, dy, dz).setLineWidth(width);
     }
 
     /**
@@ -149,9 +149,9 @@ public final class Shapes {
     }
 
     private static void face(VertexConsumer vc, float ax, float az, float bx, float bz, float y0, float y1, int bottom, int top) {
-        vc.vertex(ax, y0, az).color(bottom);
-        vc.vertex(bx, y0, bz).color(bottom);
-        vc.vertex(bx, y1, bz).color(top);
-        vc.vertex(ax, y1, az).color(top);
+        vc.addVertex(ax, y0, az).setColor(bottom);
+        vc.addVertex(bx, y0, bz).setColor(bottom);
+        vc.addVertex(bx, y1, bz).setColor(top);
+        vc.addVertex(ax, y1, az).setColor(top);
     }
 }

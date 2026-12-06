@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 /**
  * State shared by the Packs and Profiles tabs for one opening of the menu: the pack index (scanned off-thread), the
@@ -135,7 +135,7 @@ public final class PackSession {
         loading = true;
         loadError = null;
         boolean first = !loadedOnce || selectionUnknown;
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         CompletableFuture.supplyAsync(() -> {
             String active = store.active(); // read here so the error path never touches the disk on the render thread
             try {
@@ -212,7 +212,7 @@ public final class PackSession {
         Toasts.show(Toasts.APPLY, "Applying pack…", "Profile: " + profile);
         CompletableFuture.runAsync(() -> store.save(profile, sel), IO)
                 .thenCompose(v -> PackApplier.apply(sel))
-                .whenCompleteAsync((report, err) -> finishApply(seq, sel, report, err), MinecraftClient.getInstance());
+                .whenCompleteAsync((report, err) -> finishApply(seq, sel, report, err), Minecraft.getInstance());
     }
 
     /**
@@ -245,14 +245,14 @@ public final class PackSession {
             }
             Selection sel = r.selection();
             return PackApplier.apply(sel).thenApply(rep -> new Object[] {sel, rep});
-        }, MinecraftClient.getInstance()).whenCompleteAsync((o, err) -> finishApply(seq,
+        }, Minecraft.getInstance()).whenCompleteAsync((o, err) -> finishApply(seq,
                 o == null ? null : (Selection) o[0], o == null ? null : (PackBuilder.BuildReport) o[1], err),
-                MinecraftClient.getInstance());
+                Minecraft.getInstance());
     }
 
     /** Runs file IO off the render thread; the returned future completes on the client thread. */
     public CompletableFuture<Void> runIO(Runnable work) {
-        return CompletableFuture.runAsync(work, IO).whenCompleteAsync((v, e) -> {}, MinecraftClient.getInstance());
+        return CompletableFuture.runAsync(work, IO).whenCompleteAsync((v, e) -> {}, Minecraft.getInstance());
     }
 
     /** Called after profile files were renamed/deleted elsewhere so the active name stays in sync. */

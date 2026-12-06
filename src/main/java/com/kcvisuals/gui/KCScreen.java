@@ -7,13 +7,13 @@ import com.kcvisuals.gui.profiles.ProfilesTab;
 import com.kcvisuals.gui.widget.Draw;
 import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.input.CharInput;
-import net.minecraft.client.input.KeyInput;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
 public class KCScreen extends Screen {
@@ -46,7 +46,7 @@ public class KCScreen extends Screen {
     private final float[] tabHover = new float[Tab.values().length];
 
     public KCScreen(Screen parent) {
-        super(Text.literal("KC Visuals"));
+        super(Component.literal("KC Visuals"));
         this.parent = parent;
         this.packSession = new PackSession(KCVisuals.pathsOrDefault());
         registerTab(Tab.PACKS, new PacksTab(packSession));
@@ -97,7 +97,7 @@ public class KCScreen extends Screen {
 
     @Override
     protected void init() {
-        openedAt = Util.getMeasuringTimeMs();
+        openedAt = Util.getMillis();
         panelW = Math.min(width - 16, 600);
         panelH = Math.min(height - 16, 360);
         panelX = (width - panelW) / 2;
@@ -105,7 +105,7 @@ public class KCScreen extends Screen {
         tabsY = panelY + (HEADER_H - TAB_H) / 2 + 1;
         int right = panelX + panelW - PAD;
         for (int i = Tab.values().length - 1; i >= 0; i--) {
-            int tw = textRenderer.getWidth(Tab.values()[i].label) + 2 * TAB_PAD;
+            int tw = font.width(Tab.values()[i].label) + 2 * TAB_PAD;
             right -= tw;
             tabX[i] = right;
             tabW[i] = tw;
@@ -118,19 +118,19 @@ public class KCScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
         // Own background is drawn in render(); skip the vanilla blur.
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
         Draw.beginFrame();
-        float fade = Math.min(1f, (Util.getMeasuringTimeMs() - openedAt) / (float) FADE_MS);
+        float fade = Math.min(1f, (Util.getMillis() - openedAt) / (float) FADE_MS);
         float ease = 1 - (1 - fade) * (1 - fade);
         ctx.fill(0, 0, width, height, Theme.withAlpha(Theme.BG, ease));
 
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().translate(0, (1 - ease) * 8);
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(0, (1 - ease) * 8);
         Draw.shadow(ctx, panelX, panelY, panelW, panelH, 10, ease);
         Draw.roundRect(ctx, panelX, panelY, panelW, panelH, 10, Theme.withAlpha(Theme.PANEL, ease));
         Draw.roundBorderPx(ctx, panelX, panelY, panelW, panelH, 10, 1, Theme.withAlpha(Theme.BORDER, ease));
@@ -139,8 +139,8 @@ public class KCScreen extends Screen {
         int bx = panelX + PAD, by = panelY + (HEADER_H - 12) / 2;
         Draw.roundRect(ctx, bx, by, 12, 12, 4, Theme.withAlpha(Theme.ACCENT, ease));
         Draw.roundRect(ctx, bx + 3, by + 3, 6, 6, 2, Theme.withAlpha(0xFFFFFFFF, ease * 0.9f));
-        ctx.drawText(textRenderer, "KC", bx + 18, by + 2, Theme.withAlpha(Theme.ACCENT, ease), false);
-        ctx.drawText(textRenderer, "Visuals", bx + 18 + textRenderer.getWidth("KC "), by + 2,
+        ctx.text(font, "KC", bx + 18, by + 2, Theme.withAlpha(Theme.ACCENT, ease), false);
+        ctx.text(font, "Visuals", bx + 18 + font.width("KC "), by + 2,
                 Theme.withAlpha(Theme.TEXT, ease), false);
 
         // tabs: segmented control with a sliding pill
@@ -164,8 +164,8 @@ public class KCScreen extends Screen {
                 Draw.roundRect(ctx, tabX[i], tabsY, tabW[i], TAB_H, 6, Theme.withAlpha(Theme.SURFACE_HOVER, tabHover[i] * ease));
             }
             int color = t == active ? 0xFFFFFFFF : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, tabHover[i]);
-            int tw = textRenderer.getWidth(t.label);
-            ctx.drawText(textRenderer, t.label, tabX[i] + (tabW[i] - tw) / 2, tabsY + 5, Theme.withAlpha(color, ease), false);
+            int tw = font.width(t.label);
+            ctx.text(font, t.label, tabX[i] + (tabW[i] - tw) / 2, tabsY + 5, Theme.withAlpha(color, ease), false);
         }
         Draw.hairline(ctx, panelX + 1, panelX + panelW - 1, panelY + HEADER_H, Theme.withAlpha(Theme.BORDER, ease));
 
@@ -176,11 +176,11 @@ public class KCScreen extends Screen {
             String empty = "Noch keine Inhalte";
             Draw.textCentered(ctx, empty, panelX + panelW / 2, panelY + panelH / 2, Theme.withAlpha(Theme.TEXT_FAINT, ease));
         }
-        ctx.getMatrices().popMatrix();
+        ctx.pose().popMatrix();
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         double mx = click.x();
         double my = click.y();
         if (click.button() == 0) {
@@ -200,7 +200,7 @@ public class KCScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         TabPanel p = panels.get(active);
         if (p != null && p.mouseReleased(click.x(), click.y(), click.button())) {
             return true;
@@ -209,7 +209,7 @@ public class KCScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(Click click, double dx, double dy) {
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
         TabPanel p = panels.get(active);
         if (p != null && p.mouseDragged(click.x(), click.y(), click.button(), dx, dy)) {
             return true;
@@ -227,21 +227,21 @@ public class KCScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyInput input) {
+    public boolean keyPressed(KeyEvent input) {
         TabPanel p = panels.get(active);
-        if (p != null && p.keyPressed(input.key(), input.scancode(), input.modifiers())) {
+        if (p != null && p.keyPressed(input.key(), input.keycode(), input.modifiers())) {
             return true;
         }
         return super.keyPressed(input);
     }
 
     @Override
-    public boolean charTyped(CharInput input) {
+    public boolean charTyped(CharacterEvent input) {
         TabPanel p = panels.get(active);
         if (p != null) {
             boolean any = false;
             for (char c : Character.toChars(input.codepoint())) {
-                any |= p.charTyped(c, input.modifiers());
+                any |= p.charTyped(c, 0);
             }
             if (any) {
                 return true;
@@ -261,12 +261,12 @@ public class KCScreen extends Screen {
     }
 
     @Override
-    public void close() {
-        MinecraftClient.getInstance().setScreen(parent);
+    public void onClose() {
+        Minecraft.getInstance().gui.setScreen(parent);
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

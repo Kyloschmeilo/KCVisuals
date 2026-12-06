@@ -8,10 +8,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.GameOptions;
-import net.minecraft.resource.ResourcePackManager;
-import net.minecraft.resource.ResourcePackProfile;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackRepository;
 
 /** Builds the generated pack off-thread, then enables it on top of the resource pack list and reloads resources. */
 public final class PackApplier {
@@ -51,7 +51,7 @@ public final class PackApplier {
     }
 
     private static CompletableFuture<PackBuilder.BuildReport> runCycle(Selection selection) {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         KCPaths paths = KCVisuals.pathsOrDefault();
         return CompletableFuture.supplyAsync(() -> {
                     CategoryRegistry reg = registry();
@@ -81,39 +81,39 @@ public final class PackApplier {
     }
 
     /** Must run on the client thread. Returns the future of the started resource reload. */
-    static CompletableFuture<Void> enableOnTopAndReload(MinecraftClient client) {
-        ResourcePackManager manager = client.getResourcePackManager();
-        manager.scanPacks();
-        if (!manager.hasProfile(GeneratedPackProvider.PACK_ID)) {
+    static CompletableFuture<Void> enableOnTopAndReload(Minecraft client) {
+        PackRepository manager = client.getResourcePackRepository();
+        manager.reload();
+        if (!manager.isAvailable(GeneratedPackProvider.PACK_ID)) {
             return CompletableFuture.failedFuture(new IllegalStateException(
                     GeneratedPackProvider.PACK_ID + " is not registered with the resource pack manager"));
         }
-        List<String> enabled = new ArrayList<>(manager.getEnabledIds());
+        List<String> enabled = new ArrayList<>(manager.getSelectedIds());
         enabled.remove(GeneratedPackProvider.PACK_ID);
         enabled.add(GeneratedPackProvider.PACK_ID); // last = highest priority = top of the list
-        manager.setEnabledProfiles(enabled);
+        manager.setSelected(enabled);
         syncOptions(client, manager);
         KCVisuals.LOGGER.info("Enabled {} on top ({}) and reloading resources",
-                GeneratedPackProvider.PACK_ID, manager.getEnabledIds());
-        return client.reloadResources();
+                GeneratedPackProvider.PACK_ID, manager.getSelectedIds());
+        return client.reloadResourcePacks();
     }
 
     /**
      * Same as {@code GameOptions#refreshResourcePacks} minus its own reload trigger, so exactly one reload is started
      * and its future is ours to wait on.
      */
-    private static void syncOptions(MinecraftClient client, ResourcePackManager manager) {
-        GameOptions options = client.options;
+    private static void syncOptions(Minecraft client, PackRepository manager) {
+        Options options = client.options;
         options.resourcePacks.clear();
         options.incompatibleResourcePacks.clear();
-        for (ResourcePackProfile profile : manager.getEnabledProfiles()) {
-            if (!profile.isPinned()) {
+        for (Pack profile : manager.getSelectedPacks()) {
+            if (!profile.isFixedPosition()) {
                 options.resourcePacks.add(profile.getId());
                 if (!profile.getCompatibility().isCompatible()) {
                     options.incompatibleResourcePacks.add(profile.getId());
                 }
             }
         }
-        options.write();
+        options.save();
     }
 }

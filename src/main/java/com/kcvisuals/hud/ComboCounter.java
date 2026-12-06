@@ -3,12 +3,12 @@ package com.kcvisuals.hud;
 import com.kcvisuals.gui.Theme;
 import com.kcvisuals.gui.widget.Draw;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ActionResult;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Hits in a row without taking damage. A hit counts when you attack a living entity that is not in its hurt
@@ -25,19 +25,19 @@ public final class ComboCounter extends HudElement {
     public ComboCounter() {
         super("combo", "Combo Counter", "Hits in a row without taking damage");
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (enabled() && world.isClient() && player == MinecraftClient.getInstance().player
+            if (enabled() && world.isClientSide() && player == Minecraft.getInstance().player
                     && entity instanceof LivingEntity le && le.isAlive() && le.hurtTime == 0) {
-                tracker.hit(Util.getMeasuringTimeMs());
+                tracker.hit(Util.getMillis());
                 flash = 1f;
             }
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         });
     }
 
     @Override
     public void prepare(boolean preview) {
-        long now = Util.getMeasuringTimeMs();
-        PlayerEntity p = mc().player;
+        long now = Util.getMillis();
+        Player p = mc().player;
         if (p != null) {
             if (p.hurtTime > lastHurtTime) {
                 tracker.hurt();
@@ -63,7 +63,7 @@ public final class ComboCounter extends HudElement {
 
     @Override
     public int width(boolean preview) {
-        return 16 + Draw.font().getWidth(main) + 10 + Draw.font().getWidth(sub) + 8;
+        return 16 + Draw.font().width(main) + 10 + Draw.font().width(sub) + 8;
     }
 
     @Override
@@ -72,7 +72,7 @@ public final class ComboCounter extends HudElement {
     }
 
     @Override
-    public void render(DrawContext ctx, int x, int y, boolean preview) {
+    public void render(GuiGraphicsExtractor ctx, int x, int y, boolean preview) {
         int w = width(preview);
         HudStyle.panel(ctx, x, y, w, H);
         if (flash > 0.01f) {
@@ -81,6 +81,6 @@ public final class ComboCounter extends HudElement {
         HudStyle.accentBar(ctx, x + 2, y + 2, H - 4);
         int ty = y + (H - 8) / 2 + 1;
         Draw.text(ctx, main, x + 12, ty, Theme.mix(Theme.ACCENT, 0xFFFFFFFF, 0.25f + 0.75f * flash));
-        Draw.text(ctx, sub, x + 12 + Draw.font().getWidth(main) + 10, ty, Theme.TEXT_FAINT);
+        Draw.text(ctx, sub, x + 12 + Draw.font().width(main) + 10, ty, Theme.TEXT_FAINT);
     }
 }

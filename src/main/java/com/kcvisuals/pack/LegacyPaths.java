@@ -33,15 +33,23 @@ public final class LegacyPaths {
             "potion_bottle_empty", "glass_bottle");
 
     /** Prefix renames for single files whose folder or name changed (the trailing dot keeps the extension). */
-    private static final Map<String, String> PREFIX_RENAMES = Map.of(
-            "textures/block/web.", "textures/block/cobweb.",
-            "textures/block/fire_layer_0.", "textures/block/fire_0.",
-            "textures/block/fire_layer_1.", "textures/block/fire_1.",
-            "textures/entity/elytra.", "textures/entity/equipment/wings/elytra.",
-            "textures/entity/arrow.", "textures/entity/projectiles/arrow.",
-            "textures/entity/spectral_arrow.", "textures/entity/projectiles/spectral_arrow.",
-            "textures/entity/endercrystal/endercrystal.", "textures/entity/end_crystal/end_crystal.",
-            "textures/entity/endercrystal/endercrystal_beam.", "textures/entity/end_crystal/end_crystal_beam.");
+    private static final Map<String, String> PREFIX_RENAMES = Map.ofEntries(
+            Map.entry("textures/block/web.", "textures/block/cobweb."),
+            Map.entry("textures/block/fire_layer_0.", "textures/block/fire_0."),
+            Map.entry("textures/block/fire_layer_1.", "textures/block/fire_1."),
+            Map.entry("textures/entity/elytra.", "textures/entity/equipment/wings/elytra."),
+            Map.entry("textures/entity/arrow.", "textures/entity/projectiles/arrow."),
+            Map.entry("textures/entity/endercrystal/endercrystal.", "textures/entity/end_crystal/end_crystal."),
+            Map.entry("textures/entity/endercrystal/endercrystal_beam.", "textures/entity/end_crystal/end_crystal_beam."),
+            // 26.x moved/renamed these (older and 1.21.x pack paths both map onto the 26.x name).
+            Map.entry("textures/entity/spectral_arrow.", "textures/entity/projectiles/arrow_spectral."),
+            Map.entry("textures/entity/projectiles/spectral_arrow.", "textures/entity/projectiles/arrow_spectral."),
+            Map.entry("textures/entity/tipped_arrow.", "textures/entity/projectiles/arrow_tipped."),
+            Map.entry("textures/entity/projectiles/tipped_arrow.", "textures/entity/projectiles/arrow_tipped."),
+            Map.entry("textures/entity/shield_base.", "textures/entity/shield/shield_base."),
+            Map.entry("textures/entity/shield_base_nopattern.", "textures/entity/shield/shield_base_nopattern."),
+            Map.entry("textures/entity/trident.", "textures/entity/trident/trident."),
+            Map.entry("textures/entity/trident_riptide.", "textures/entity/trident/trident_riptide."));
 
     public static String normalise(String path) {
         String p = path;

@@ -2,10 +2,10 @@ package com.kcvisuals.gui.widget;
 
 import com.kcvisuals.gui.Theme;
 import java.util.function.Supplier;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 
 /** Rounded push button with hover/press animation. */
 public class Button extends Widget {
@@ -48,11 +48,11 @@ public class Button extends Widget {
 
     /** Width that fits {@code label} with comfortable padding. */
     public static int widthFor(String label) {
-        return Draw.font().getWidth(label) + 16;
+        return Draw.font().width(label) + 16;
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (!visible) {
             return;
         }
@@ -95,15 +95,15 @@ public class Button extends Widget {
         String s = Draw.ellipsize(label.get(), w - 6);
         Draw.textCentered(ctx, s, x + w / 2, y + (h - 8) / 2 + 1, text);
         if (hovered && tooltip != null) {
-            ctx.drawTooltip(Draw.font(), net.minecraft.text.Text.literal(tooltip), mx, my);
+            ctx.setTooltipForNextFrame(Draw.font(), net.minecraft.network.chat.Component.literal(tooltip), mx, my);
         }
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0 && enabled && isMouseOver(mx, my)) {
-            MinecraftClient.getInstance().getSoundManager()
-                    .play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1f));
+            Minecraft.getInstance().getSoundManager()
+                    .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
             if (onClick != null) {
                 onClick.run();
             }

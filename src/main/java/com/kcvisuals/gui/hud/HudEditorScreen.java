@@ -11,11 +11,11 @@ import com.kcvisuals.hud.HudManager;
 import com.kcvisuals.hud.Rect;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 
 /**
  * Drag & drop editor: every enabled HUD element is shown with sample data, can be dragged anywhere (snapping to a
@@ -38,7 +38,7 @@ public class HudEditorScreen extends Screen {
 
     /** @param kcParent the screen the KC menu was opened over; the menu is reopened with it on close. */
     public HudEditorScreen(Screen kcParent) {
-        super(Text.literal("Edit HUD"));
+        super(Component.literal("Edit HUD"));
         this.kcParent = kcParent;
     }
 
@@ -62,20 +62,20 @@ public class HudEditorScreen extends Screen {
         });
         gridButton.label(() -> "Raster: " + (hud.gridSnap() ? "An" : "Aus"));
         buttons.add(gridButton);
-        buttons.add(new Button(bx + rw + gw + 8, by, dw, BTN_H, done, Button.Style.PRIMARY, this::close));
+        buttons.add(new Button(bx + rw + gw + 8, by, dw, BTN_H, done, Button.Style.PRIMARY, this::onClose));
     }
 
     @Override
-    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
         // no vanilla blur: the HUD behind the editor must stay readable
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         Draw.beginFrame();
         hud.prepare(true);
-        MinecraftClient mc = MinecraftClient.getInstance();
-        ctx.fill(0, 0, width, height, mc.world == null ? 0xE0101018 : 0x70101018);
+        Minecraft mc = Minecraft.getInstance();
+        ctx.fill(0, 0, width, height, mc.level == null ? 0xE0101018 : 0x70101018);
         if (hud.gridSnap()) {
             int dot = Theme.withAlpha(Theme.TEXT, 0.10f);
             for (int gx = GRID; gx < width; gx += GRID) {
@@ -119,7 +119,7 @@ public class HudEditorScreen extends Screen {
         }
         String hint = any ? "Drag: move  |  Right-click: reset  |  Esc: done"
                 : "No elements active. Enable them in the HUD tab.";
-        int pw = Math.max(toolbarW, Draw.font().getWidth(hint)) + 16;
+        int pw = Math.max(toolbarW, Draw.font().width(hint)) + 16;
         Draw.roundRect(ctx, (width - pw) / 2, height - 82, pw, 56, 8, Theme.withAlpha(Theme.PANEL, 0.92f));
         Draw.roundBorderPx(ctx, (width - pw) / 2, height - 82, pw, 56, 8, 1, Theme.BORDER);
         Draw.textCentered(ctx, hint, width / 2, height - 77, Theme.TEXT_DIM);
@@ -151,7 +151,7 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         hud.prepare(true);
         double mx = click.x(), my = click.y();
         for (Button b : buttons) {
@@ -176,7 +176,7 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(Click click, double dx, double dy) {
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
         if (dragging == null || click.button() != 0) {
             return super.mouseDragged(click, dx, dy);
         }
@@ -195,7 +195,7 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         if (dragging != null && click.button() == 0) {
             if (dragRect != null) {
                 hud.layout().drop(dragging.id(), dragRect.w(), dragRect.h(), width, height, dragRect.x(), dragRect.y());
@@ -215,15 +215,15 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void close() {
-        MinecraftClient mc = MinecraftClient.getInstance();
+    public void onClose() {
+        Minecraft mc = Minecraft.getInstance();
         KCScreen menu = new KCScreen(kcParent);
         menu.setActiveTab(KCScreen.Tab.HUD);
-        mc.setScreen(menu);
+        mc.gui.setScreen(menu);
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

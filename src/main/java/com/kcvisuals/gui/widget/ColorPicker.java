@@ -2,7 +2,7 @@ package com.kcvisuals.gui.widget;
 
 import com.kcvisuals.gui.Theme;
 import java.util.function.IntConsumer;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Compact colour row (label + swatch + hex) that expands below itself into a saturation/value square and a hue strip.
@@ -121,7 +121,7 @@ public class ColorPicker extends Widget {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (!visible) {
             return;
         }
@@ -137,7 +137,7 @@ public class ColorPicker extends Widget {
         }
         int sw = 14;
         int sx = x + w - sw - 6;
-        Draw.text(ctx, hex, sx - 6 - Draw.font().getWidth(hex), ty, Theme.TEXT_DIM);
+        Draw.text(ctx, hex, sx - 6 - Draw.font().width(hex), ty, Theme.TEXT_DIM);
         // checkerboard behind the swatch so transparency is visible
         Draw.roundRect(ctx, sx, y + (h - 10) / 2, sw, 10, 3, 0xFF5A5A6E);
         Draw.roundRect(ctx, sx, y + (h - 10) / 2, sw, 10, 3, color());

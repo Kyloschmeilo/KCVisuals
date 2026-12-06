@@ -1,6 +1,6 @@
 package com.kcvisuals.render.outline;
 
-import net.minecraft.util.math.Box;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Smoothly follows a target box. Each of the six box coordinates (two corners) is smoothed exponentially with time
@@ -23,7 +23,7 @@ public final class OutlineAnimator {
     private long lostAtMs;
 
     /** @param target the block's outline bounding box (world coordinates), or null when no block is targeted */
-    public void update(Box target, long nowMs, double glideMs) {
+    public void update(AABB target, long nowMs, double glideMs) {
         long dt = hadUpdate ? Math.max(0, nowMs - lastUpdateMs) : 0;
         if (target != null) {
             boolean snap = !hasBox
@@ -62,8 +62,8 @@ public final class OutlineAnimator {
     }
 
     /** The currently displayed box, or null when nothing is shown. */
-    public Box current() {
-        return hasBox ? new Box(cur[0], cur[1], cur[2], cur[3], cur[4], cur[5]) : null;
+    public AABB current() {
+        return hasBox ? new AABB(cur[0], cur[1], cur[2], cur[3], cur[4], cur[5]) : null;
     }
 
     public float alpha() {
@@ -71,7 +71,7 @@ public final class OutlineAnimator {
     }
 
     /** True when the displayed box is within 0.001 of the target on every coordinate. */
-    public boolean isSettled(Box target) {
+    public boolean isSettled(AABB target) {
         if (!hasBox || target == null) {
             return false;
         }

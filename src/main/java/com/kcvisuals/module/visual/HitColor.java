@@ -6,9 +6,9 @@ import com.kcvisuals.module.Module;
 import com.kcvisuals.module.setting.ColorSetting;
 import com.kcvisuals.render.HitMath;
 import com.kcvisuals.render.WorldRender;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 
 /**
  * Recolours the hurt tint of living entities. Vanilla draws it from the top half of the shared 16×16 overlay texture
@@ -31,30 +31,30 @@ public class HitColor extends Module implements WorldRender.Ticker {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
+    public void tick(Minecraft mc) {
         apply(mc, HitMath.overlayTexel(color.get()));
     }
 
     @Override
     public void onDisable() {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc != null && applied != VANILLA_TEXEL) {
             mc.execute(() -> apply(mc, VANILLA_TEXEL));
         }
     }
 
-    private void apply(MinecraftClient mc, int texel) {
+    private void apply(Minecraft mc, int texel) {
         if (texel == applied || mc.gameRenderer == null) {
             return;
         }
-        NativeImageBackedTexture tex = ((OverlayTextureMixin) mc.gameRenderer.getOverlayTexture()).kcvisuals$texture();
-        NativeImage img = tex.getImage();
+        DynamicTexture tex = ((OverlayTextureMixin) mc.gameRenderer.overlayTexture()).kcvisuals$texture();
+        NativeImage img = tex.getPixels();
         if (img == null) {
             return;
         }
         for (int y = 0; y < HURT_ROWS; y++) {
             for (int x = 0; x < SIZE; x++) {
-                img.setColorArgb(x, y, texel);
+                img.setPixel(x, y, texel);
             }
         }
         tex.upload();

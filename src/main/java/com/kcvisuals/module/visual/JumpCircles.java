@@ -8,12 +8,12 @@ import com.kcvisuals.module.setting.ModeSetting;
 import com.kcvisuals.module.setting.NumberSetting;
 import com.kcvisuals.render.Shapes;
 import com.kcvisuals.render.WorldRender;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 
 /** Expanding, fading gradient rings at the feet when a player jumps or lands. */
 public class JumpCircles extends Module implements WorldRender.Renderer, WorldRender.Ticker {
@@ -62,18 +62,18 @@ public class JumpCircles extends Module implements WorldRender.Renderer, WorldRe
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        if (mc.world != lastWorld) {
+    public void tick(Minecraft mc) {
+        if (mc.level != lastWorld) {
             // disconnect, respawn into another dimension or server switch: drop circles from the old world
-            lastWorld = mc.world;
+            lastWorld = mc.level;
             clearCircles();
         }
-        if (mc.world == null || mc.player == null) {
+        if (mc.level == null || mc.player == null) {
             lastOnGround.clear();
             return;
         }
         if (MODE_ALL.equals(mode.get())) {
-            for (PlayerEntity p : mc.world.getPlayers()) {
+            for (Player p : mc.level.players()) {
                 // Only players the client renders anyway (not invisible to us); drawn depth-tested.
                 if (p == mc.player || !p.isInvisibleTo(mc.player)) {
                     observe(p);
@@ -87,13 +87,13 @@ public class JumpCircles extends Module implements WorldRender.Renderer, WorldRe
         }
     }
 
-    private void observe(PlayerEntity p) {
-        boolean ground = p.isOnGround();
-        Boolean was = lastOnGround.put(p.getUuid(), ground);
-        if (was == null || p.hasVehicle() || p.getAbilities().flying) {
+    private void observe(Player p) {
+        boolean ground = p.onGround();
+        Boolean was = lastOnGround.put(p.getUUID(), ground);
+        if (was == null || p.isPassenger() || p.getAbilities().flying) {
             return;
         }
-        if (was && !ground && p.getVelocity().y > 0.1) {
+        if (was && !ground && p.getDeltaMovement().y > 0.1) {
             spawn(p.getX(), p.getY(), p.getZ());
         } else if (!was && ground && onLand.get()) {
             spawn(p.getX(), p.getY(), p.getZ());

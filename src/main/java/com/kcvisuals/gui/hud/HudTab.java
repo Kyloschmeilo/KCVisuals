@@ -13,9 +13,9 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 
 /** HUD tab: edit button, one switch card per element and the shared card background (colour + alpha). */
 public class HudTab implements TabPanel {
@@ -39,8 +39,8 @@ public class HudTab implements TabPanel {
     public HudTab(Screen kcParent) {
         this.kcParent = kcParent;
         edit = new Button(0, 0, 0, EDIT_H, "Edit HUD", Button.Style.PRIMARY, () -> {
-            MinecraftClient mc = MinecraftClient.getInstance();
-            mc.setScreen(new HudEditorScreen(this.kcParent));
+            Minecraft mc = Minecraft.getInstance();
+            mc.gui.setScreen(new HudEditorScreen(this.kcParent));
         });
         edit.tooltip("Move elements with drag & drop");
         for (HudElement e : hud.elements()) {
@@ -61,7 +61,7 @@ public class HudTab implements TabPanel {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         body.render(ctx, mx, my, delta);
     }
 
@@ -130,7 +130,7 @@ public class HudTab implements TabPanel {
         }
 
         @Override
-        protected void renderContent(DrawContext ctx, int mx, int my, float delta, int top, boolean inside) {
+        protected void renderContent(GuiGraphicsExtractor ctx, int mx, int my, float delta, int top, boolean inside) {
             layout(top);
             edit.render(ctx, mx, my, delta);
             Draw.text(ctx, "ELEMENTS", x + 2, sectionY1(top) + 2, Theme.TEXT_FAINT);

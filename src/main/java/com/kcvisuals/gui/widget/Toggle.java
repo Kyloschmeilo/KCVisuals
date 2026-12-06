@@ -2,7 +2,7 @@ package com.kcvisuals.gui.widget;
 
 import com.kcvisuals.gui.Theme;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Label on the left, animated switch on the right. The whole row is clickable. */
 public class Toggle extends Widget {
@@ -30,7 +30,7 @@ public class Toggle extends Widget {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (!visible) {
             return;
         }

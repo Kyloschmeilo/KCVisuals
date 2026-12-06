@@ -7,19 +7,18 @@ import com.kcvisuals.module.setting.NumberSetting;
 import com.kcvisuals.render.HitMath;
 import com.kcvisuals.render.Shapes;
 import com.kcvisuals.render.WorldRender;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.kcvisuals.render.HealthBaseline;
 import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 import java.util.concurrent.ThreadLocalRandom;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.entity.EntityRenderManager;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
@@ -70,7 +69,7 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
 
     public DamageNumbers() {
         super("damage_numbers", "Damage Numbers", "Floating damage numbers above hit entities.");
-        WorldRenderEvents.END_EXTRACTION.register(ctx -> frustum = ctx.frustum());
+
     }
 
     @Override
@@ -94,32 +93,32 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        if (mc.world != lastWorld) {
-            lastWorld = mc.world;
+    public void tick(Minecraft mc) {
+        if (mc.level != lastWorld) {
+            lastWorld = mc.level;
             java.util.Arrays.fill(start, 0L);
             baseline.clear();
             los.clear();
         }
-        if (mc.world == null || mc.player == null) {
+        if (mc.level == null || mc.player == null) {
             return;
         }
         tickCount++;
-        Frustum fr = frustum;
-        Vec3d cam = mc.gameRenderer.getCamera().getCameraPos();
-        EntityRenderManager erm = mc.getEntityRenderDispatcher();
+        Frustum fr = mc.gameRenderer.mainCamera().getCullFrustum();
+        Vec3 cam = mc.gameRenderer.mainCamera().position();
+        EntityRenderDispatcher erm = mc.getEntityRenderDispatcher();
         losNext.clear();
         double r2 = RANGE * RANGE;
-        for (Entity e : mc.world.getEntities()) {
-            if (!(e instanceof LivingEntity le) || e == mc.player || e.squaredDistanceTo(mc.player) > r2) {
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof LivingEntity le) || e == mc.player || e.distanceToSqr(mc.player) > r2) {
                 continue;
             }
             int id = e.getId();
             float drop = baseline.observe(id, isVisible(mc, le, id, fr, erm, cam), le.getHealth());
             if (drop > 0f) {
                 ThreadLocalRandom rnd = ThreadLocalRandom.current();
-                double w = e.getWidth() * 0.5;
-                spawn(e.getX() + (rnd.nextDouble() - 0.5) * w, e.getY() + e.getHeight() + 0.25,
+                double w = e.getBbWidth() * 0.5;
+                spawn(e.getX() + (rnd.nextDouble() - 0.5) * w, e.getY() + e.getBbHeight() + 0.25,
                         e.getZ() + (rnd.nextDouble() - 0.5) * w, drop);
             }
         }
@@ -134,15 +133,15 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
      * and in line of sight. The line-of-sight raycast runs only for entities that pass the cheap checks and is
      * refreshed every {@link #LOS_INTERVAL} ticks per entity (staggered by id).
      */
-    private boolean isVisible(MinecraftClient mc, LivingEntity e, int id, Frustum fr, EntityRenderManager erm, Vec3d cam) {
-        if (fr == null || e.isInvisibleTo(mc.player) || !erm.shouldRender(e, fr, cam.x, cam.y, cam.z)) {
+    private boolean isVisible(Minecraft mc, LivingEntity e, int id, Frustum fr, EntityRenderDispatcher erm, Vec3 cam) {
+        if (fr == null || e.isInvisibleTo(mc.player) || !erm.shouldRender(e, fr, cam.x, cam.y, cam.z, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))) {
             return false;
         }
         boolean sees;
         if (los.containsKey(id) && (tickCount + id) % LOS_INTERVAL != 0) {
             sees = los.get(id);
         } else {
-            sees = mc.player.canSee(e);
+            sees = mc.player.hasLineOfSight(e);
         }
         losNext.put(id, sees);
         return sees;
@@ -151,8 +150,8 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
     @Override
     public void renderWorld(WorldRender.Frame f) {
         long now = System.nanoTime();
-        TextRenderer tr = f.mc.textRenderer;
-        MatrixStack m = f.matrices;
+        Font tr = f.mc.font;
+        PoseStack m = f.matrices;
         int c1 = color1.get(), c2 = color2.get();
         float base = 0.03f * size.getFloat();
         for (int i = 0; i < MAX_NUMBERS; i++) {
@@ -170,24 +169,23 @@ public class DamageNumbers extends Module implements WorldRender.Renderer, World
             }
             float x = f.rx(nx[i]), y = f.ry(ny[i]) + HitMath.rise(t), z = f.rz(nz[i]);
             float scale = base * HitMath.pop(t);
-            m.push();
+            m.pushPose();
             m.translate(x, y, z);
-            m.multiply(f.mc.gameRenderer.getCamera().getRotation());
+            m.rotate(f.mc.gameRenderer.mainCamera().rotation());
             m.scale(scale, -scale, scale);
-            Matrix4f pose = m.peek().getPositionMatrix();
+            Matrix4f pose = m.last().pose();
             String s = text[i];
-            float w = tr.getWidth(s);
+            float w = tr.width(s);
             float cx = -w / 2f;
             int n = s.length();
             // Horizontal gradient across the characters, Farbe 1 -> Farbe 2.
             for (int k = 0; k < n; k++) {
                 String ch = charString(s.charAt(k));
                 int c = Shapes.alpha(Shapes.lerpColor(c1, c2, n == 1 ? 0f : (float) k / (n - 1)), alpha);
-                tr.draw(ch, cx, 0f, c, true, pose, f.consumers, TextRenderer.TextLayerType.NORMAL, 0,
-                        LightmapTextureManager.MAX_LIGHT_COORDINATE);
-                cx += tr.getWidth(ch);
+                f.text(m, ch, cx, 0f, c, true, 0);
+                cx += tr.width(ch);
             }
-            m.pop();
+            m.popPose();
         }
     }
 }

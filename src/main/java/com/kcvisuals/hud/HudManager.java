@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Owns the HUD elements, their layout and shared style, and (de)serialises all of it into the config hud slot. */
 public final class HudManager {
@@ -84,7 +84,7 @@ public final class HudManager {
     }
 
     /** Draws every enabled, visible element. */
-    public void renderAll(DrawContext ctx, int sw, int sh, boolean preview) {
+    public void renderAll(GuiGraphicsExtractor ctx, int sw, int sh, boolean preview) {
         prepare(preview);
         for (HudElement e : elements) {
             if (!e.enabled()) {

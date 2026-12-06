@@ -1,11 +1,11 @@
 package com.kcvisuals.gui;
 
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public interface TabPanel {
     void init(int x, int y, int w, int h);
 
-    void render(DrawContext ctx, int mouseX, int mouseY, float delta);
+    void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta);
 
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
         return false;

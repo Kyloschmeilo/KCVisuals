@@ -1,12 +1,12 @@
 package com.kcvisuals.mixin;
 
 import com.kcvisuals.module.visual.AttackCooldown;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.hud.InGameHud;
-import net.minecraft.client.option.AttackIndicator;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.AttackIndicatorStatus;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,30 +22,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * and hotbar) are switched off by reading the option as OFF. Does not touch the crosshair texture draw that
  * InGameHudCrosshairMixin redirects.
  */
-@Mixin(InGameHud.class)
+@Mixin(Hud.class)
 public abstract class InGameHudAttackIndicatorMixin {
     @Shadow
     @Final
-    private MinecraftClient client;
+    private Minecraft minecraft;
 
-    @Inject(method = "renderCrosshair",
+    @Inject(method = "extractCrosshair",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/option/GameOptions;getAttackIndicator()Lnet/minecraft/client/option/SimpleOption;"))
-    private void kcvisuals$drawCooldown(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-        if (AttackCooldown.active() && client.player != null) {
-            AttackCooldown.instance().draw(context, client.player.getAttackCooldownProgress(tickCounter.getTickProgress(false)));
+                    target = "Lnet/minecraft/client/Options;attackIndicator()Lnet/minecraft/client/OptionInstance;"))
+    private void kcvisuals$drawCooldown(GuiGraphicsExtractor context, DeltaTracker tickCounter, CallbackInfo ci) {
+        if (AttackCooldown.active() && minecraft.player != null) {
+            AttackCooldown.instance().draw(context, minecraft.player.getAttackStrengthScale(tickCounter.getGameTimeDeltaPartialTick(false)));
         }
     }
 
-    @Redirect(method = "renderCrosshair",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/SimpleOption;getValue()Ljava/lang/Object;"))
-    private Object kcvisuals$noCrosshairIndicator(SimpleOption<?> option) {
-        return AttackCooldown.active() ? AttackIndicator.OFF : option.getValue();
+    @Redirect(method = "extractCrosshair",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+    private Object kcvisuals$noCrosshairIndicator(OptionInstance<?> option) {
+        return AttackCooldown.active() ? AttackIndicatorStatus.OFF : option.get();
     }
 
-    @Redirect(method = "renderHotbar",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/SimpleOption;getValue()Ljava/lang/Object;"))
-    private Object kcvisuals$noHotbarIndicator(SimpleOption<?> option) {
-        return AttackCooldown.active() ? AttackIndicator.OFF : option.getValue();
+    @Redirect(method = "extractItemHotbar",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+    private Object kcvisuals$noHotbarIndicator(OptionInstance<?> option) {
+        return AttackCooldown.active() ? AttackIndicatorStatus.OFF : option.get();
     }
 }

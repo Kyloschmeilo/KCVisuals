@@ -2,10 +2,10 @@ package com.kcvisuals.gui.widget;
 
 import com.kcvisuals.gui.Theme;
 import java.util.function.Consumer;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** Single-line text input with placeholder, caret, horizontal scrolling and clipboard paste. */
 public class TextField extends Widget {
@@ -80,7 +80,7 @@ public class TextField extends Widget {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(GuiGraphicsExtractor ctx, int mx, int my, float delta) {
         if (!visible) {
             return;
         }
@@ -103,23 +103,23 @@ public class TextField extends Widget {
                 Draw.text(ctx, Draw.ellipsize(placeholder, iw), left, ty, Theme.withAlpha(Theme.TEXT_FAINT, 0.6f));
             }
         }
-        int caretPx = Draw.font().getWidth(text.substring(0, caret));
+        int caretPx = Draw.font().width(text.substring(0, caret));
         if (caretPx - scrollPx > iw) {
             scrollPx = caretPx - iw;
         } else if (caretPx < scrollPx) {
             scrollPx = caretPx;
         }
-        scrollPx = Math.max(0, Math.min(scrollPx, Math.max(0, Draw.font().getWidth(text) - iw)));
+        scrollPx = Math.max(0, Math.min(scrollPx, Math.max(0, Draw.font().width(text) - iw)));
         ctx.enableScissor(left, y + 1, left + iw + 1, y + h - 1);
         Draw.text(ctx, text, left - scrollPx, ty, Theme.TEXT);
-        if (focused && (Util.getMeasuringTimeMs() / 500) % 2 == 0) {
+        if (focused && (Util.getMillis() / 500) % 2 == 0) {
             int cx = left - scrollPx + caretPx;
             ctx.fill(cx, ty - 1, cx + 1, ty + 9, Theme.ACCENT);
         }
         ctx.disableScissor();
     }
 
-    private static void drawMagnifier(DrawContext ctx, int x, int y, int c) {
+    private static void drawMagnifier(GuiGraphicsExtractor ctx, int x, int y, int c) {
         // 7x7 ring + handle, in GUI pixels
         ctx.fill(x + 1, y, x + 5, y + 1, c);
         ctx.fill(x + 1, y + 5, x + 5, y + 6, c);
@@ -146,7 +146,7 @@ public class TextField extends Widget {
         int rel = (int) mx - textLeft() + scrollPx;
         int best = text.length();
         for (int i = 0; i <= text.length(); i++) {
-            if (Draw.font().getWidth(text.substring(0, i)) >= rel) {
+            if (Draw.font().width(text.substring(0, i)) >= rel) {
                 best = i;
                 break;
             }
@@ -160,15 +160,15 @@ public class TextField extends Widget {
         if (!focused) {
             return false;
         }
-        boolean ctrl = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
+        boolean ctrl = (modifiers & InputConstants.MOD_CONTROL) != 0;
         switch (keyCode) {
-            case GLFW.GLFW_KEY_ESCAPE -> focused = false;
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
+            case InputConstants.KEY_ESCAPE -> focused = false;
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> {
                 if (onEnter != null) {
                     onEnter.run();
                 }
             }
-            case GLFW.GLFW_KEY_BACKSPACE -> {
+            case InputConstants.KEY_BACKSPACE -> {
                 if (caret > 0) {
                     int from = ctrl ? wordStart(caret) : caret - 1;
                     String n = text.substring(0, from) + text.substring(caret);
@@ -176,23 +176,23 @@ public class TextField extends Widget {
                     setText(n);
                 }
             }
-            case GLFW.GLFW_KEY_DELETE -> {
+            case InputConstants.KEY_DELETE -> {
                 if (caret < text.length()) {
                     setText(text.substring(0, caret) + text.substring(caret + 1));
                 }
             }
-            case GLFW.GLFW_KEY_LEFT -> caret = Math.max(0, ctrl ? wordStart(caret) : caret - 1);
-            case GLFW.GLFW_KEY_RIGHT -> caret = Math.min(text.length(), caret + 1);
-            case GLFW.GLFW_KEY_HOME -> caret = 0;
-            case GLFW.GLFW_KEY_END -> caret = text.length();
-            case GLFW.GLFW_KEY_V -> {
+            case InputConstants.KEY_LEFT -> caret = Math.max(0, ctrl ? wordStart(caret) : caret - 1);
+            case InputConstants.KEY_RIGHT -> caret = Math.min(text.length(), caret + 1);
+            case InputConstants.KEY_HOME -> caret = 0;
+            case InputConstants.KEY_END -> caret = text.length();
+            case InputConstants.KEY_V -> {
                 if (!ctrl) {
                     return true;
                 }
-                String clip = MinecraftClient.getInstance().keyboard.getClipboard();
+                String clip = Minecraft.getInstance().keyboardHandler.getClipboard();
                 insert(clip.replaceAll("[\\r\\n\\t]", " "));
             }
-            case GLFW.GLFW_KEY_A -> {
+            case InputConstants.KEY_A -> {
                 if (ctrl) {
                     caret = text.length();
                 }

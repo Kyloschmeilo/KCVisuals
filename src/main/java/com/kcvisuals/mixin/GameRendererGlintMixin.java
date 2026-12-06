@@ -1,7 +1,7 @@
 package com.kcvisuals.mixin;
 
 import com.kcvisuals.module.visual.EnchantGlint;
-import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererGlintMixin {
-    @ModifyArg(method = "render(Lnet/minecraft/client/render/RenderTickCounter;Z)V",
+    @ModifyArg(method = "render()V",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/client/gl/GlobalSettings;set(IIDJLnet/minecraft/client/render/RenderTickCounter;ILnet/minecraft/client/render/Camera;Z)V"),
+                    target = "Lnet/minecraft/client/renderer/GlobalSettingsUniform;update(IIDJFILnet/minecraft/world/phys/Vec3;Z)V"),
             index = 2)
     private double kcvisuals$glintStrength(double glintStrength) {
         return EnchantGlint.active() ? glintStrength * EnchantGlint.instance().strength.get() : glintStrength;

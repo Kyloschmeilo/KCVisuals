@@ -6,8 +6,8 @@ import com.kcvisuals.module.setting.ColorSetting;
 import com.kcvisuals.module.setting.ModeSetting;
 import com.kcvisuals.module.setting.NumberSetting;
 import com.kcvisuals.render.cooldown.CooldownRing;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
 
 /** Restyled attack cooldown indicator at the crosshair. (Round 2; see docs/superpowers/specs/2026-12-03-kc-visuals-neue-features-design.md.) */
@@ -34,9 +34,9 @@ public class AttackCooldown extends Module {
      * crosshair rendering, i.e. only when vanilla would draw a crosshair. {@code radius} and {@code thickness} are
      * GUI pixels, rasterised at real screen resolution; {@code radius} is the inner edge of the ring.
      */
-    public void draw(DrawContext ctx, float progress) {
+    public void draw(GuiGraphicsExtractor ctx, float progress) {
         float p = CooldownRing.clamp(progress);
-        long now = Util.getMeasuringTimeMs();
+        long now = Util.getMillis();
         if (p < 1f) {
             fullSinceMs = -1;
         } else if (fullSinceMs < 0) {
@@ -54,14 +54,14 @@ public class AttackCooldown extends Module {
         int fill = (alpha << 24) | (argb & 0xFFFFFF);
         int track = (Math.round(0x50 * fade) << 24);
 
-        float scale = Math.max(1, MinecraftClient.getInstance().getWindow().getScaleFactor());
-        int cx = Math.round(ctx.getScaledWindowWidth() * scale / 2f);
-        int cy = Math.round(ctx.getScaledWindowHeight() * scale / 2f);
+        float scale = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
+        int cx = Math.round(ctx.guiWidth() * scale / 2f);
+        int cy = Math.round(ctx.guiHeight() * scale / 2f);
         double th = Math.max(1.0, thickness.get() * scale);
         double r = radius.get() * scale;
 
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().scale(1f / scale, 1f / scale);
+        ctx.pose().pushMatrix();
+        ctx.pose().scale(1f / scale, 1f / scale);
         if ("Bar".equals(style.get())) {
             int w = Math.round((float) (2 * r));
             int h = Math.max(1, Math.round((float) th));
@@ -77,7 +77,7 @@ public class AttackCooldown extends Module {
                 ctx.fill(cx + run.x0(), cy + run.y(), cx + run.x1(), cy + run.y() + 1, fill);
             }
         }
-        ctx.getMatrices().popMatrix();
+        ctx.pose().popMatrix();
     }
 
     public static AttackCooldown instance() {

@@ -2,8 +2,8 @@ package com.kcvisuals.mixin;
 
 import com.kcvisuals.module.visual.RenderTweaks;
 import com.kcvisuals.render.ScreenMath;
-import net.minecraft.client.option.SimpleOption;
-import net.minecraft.client.render.GameRenderer;
+import net.minecraft.client.renderer.state.OptionsRenderState;
+import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -14,13 +14,9 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererHurtCamMixin {
-    @Redirect(method = "tiltViewWhenHurt",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/option/SimpleOption;getValue()Ljava/lang/Object;"))
-    private Object kcvisuals$tilt(SimpleOption<?> option) {
-        Object v = option.getValue();
-        if (v instanceof Double d) {
-            return ScreenMath.hurtTilt(d, RenderTweaks.hurtCamOff());
-        }
-        return v;
+    @Redirect(method = "bobHurt",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/OptionsRenderState;damageTiltStrength:D"))
+    private double kcvisuals$tilt(OptionsRenderState options) {
+        return ScreenMath.hurtTilt(options.damageTiltStrength, RenderTweaks.hurtCamOff());
     }
 }

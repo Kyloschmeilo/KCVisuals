@@ -6,15 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import net.minecraft.util.math.Box;
+import net.minecraft.world.phys.AABB;
 import org.junit.jupiter.api.Test;
 
 class OutlineAnimatorTest {
-    private static final Box A = new Box(0, 0, 0, 1, 1, 1);
-    private static final Box B = new Box(10, 0, 0, 11, 1, 1);
+    private static final AABB A = new AABB(0, 0, 0, 1, 1, 1);
+    private static final AABB B = new AABB(10, 0, 0, 11, 1, 1);
 
     /** Settles on a box with short steps; returns the time after settling. */
-    private static long settle(OutlineAnimator a, Box box, long start, double glide) {
+    private static long settle(OutlineAnimator a, AABB box, long start, double glide) {
         long t = start;
         for (int i = 0; i < 30; i++) {
             a.update(box, t, glide);
@@ -92,8 +92,8 @@ class OutlineAnimatorTest {
     @Test
     void resizesBetweenShapes() {
         OutlineAnimator a = new OutlineAnimator();
-        Box full = new Box(0, 0, 0, 1, 1, 1);
-        Box slab = new Box(0, 0, 0, 1, 0.5, 1);
+        AABB full = new AABB(0, 0, 0, 1, 1, 1);
+        AABB slab = new AABB(0, 0, 0, 1, 0.5, 1);
         long t = settle(a, full, 1000, 80);
         double prev = a.current().maxY;
         assertEquals(1.0, prev, 1e-6);

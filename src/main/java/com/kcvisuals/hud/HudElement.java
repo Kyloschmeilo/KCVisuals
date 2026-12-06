@@ -1,7 +1,7 @@
 package com.kcvisuals.hud;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** One draggable HUD widget. Positions live in {@link HudLayout}; elements only know their size and how to draw. */
 public abstract class HudElement {
@@ -36,8 +36,8 @@ public abstract class HudElement {
         this.enabled = enabled;
     }
 
-    protected static MinecraftClient mc() {
-        return MinecraftClient.getInstance();
+    protected static Minecraft mc() {
+        return Minecraft.getInstance();
     }
 
     /** Computes this frame's state once; visible/width/height/render only read it. Called before every frame. */
@@ -59,5 +59,5 @@ public abstract class HudElement {
 
     public abstract int height(boolean preview);
 
-    public abstract void render(DrawContext ctx, int x, int y, boolean preview);
+    public abstract void render(GuiGraphicsExtractor ctx, int x, int y, boolean preview);
 }
